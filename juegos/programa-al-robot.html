@@ -57,6 +57,12 @@ canvas { width: 100%; height: auto; aspect-ratio: 1; max-width: 100%; display: b
 .hintbox[hidden] { display: none; }
 button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+/* Responsive: base segura para teléfonos */
+img, svg, canvas { max-width: 100%; }
+body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+.cmds { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.btn { overflow-wrap: anywhere; }
+@media (max-width: 380px) { .cmds { gap: 6px; } .btn { padding: 10px 4px; font-size: 18px; } }
 </style>
 
 <div class="wrap">

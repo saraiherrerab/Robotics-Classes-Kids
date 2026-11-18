@@ -80,6 +80,13 @@ a:focus-visible, input:focus-visible { outline: 4px solid var(--blue); outline-o
   .badge b { font-size: 26px; }
 }
 @media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
+/* Responsive: base segura para teléfonos */
+img, svg, canvas { max-width: 100%; }
+body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+.check { min-height: 44px; }
+.check input { width: 26px; height: 26px; flex: none; }
+.go { min-height: 44px; text-align: center; }
+@media (max-width: 380px) { .hero { padding-inline: 18px; } .lcard { padding: 16px; } .item { padding: 12px; } }
 </style>
 
 </head>

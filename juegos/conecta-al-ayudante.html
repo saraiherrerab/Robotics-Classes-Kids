@@ -60,6 +60,11 @@ h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 
 button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 @media (max-width: 720px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (prefers-reduced-motion: reduce) { .src-ring.on, .hint-ring { animation: none; } .stack { transition: none; } }
+/* Responsive: base segura para teléfonos */
+img, svg, canvas { max-width: 100%; }
+body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+@media (max-width: 420px) { .steps { grid-template-columns: minmax(0, 1fr); } .hdr-right { width: 100%; } .code { flex-basis: 100%; } .stack .inner { white-space: normal; flex-wrap: wrap; } }
+@media (pointer: coarse) { .btn { min-height: 44px; } }
 </style>
 
 </head>

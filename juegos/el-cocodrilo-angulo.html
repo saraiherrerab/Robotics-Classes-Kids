@@ -50,6 +50,11 @@ h1 { font-family: var(--display); font-size: clamp(30px, 5.5vw, 50px); font-weig
 button:focus-visible, input:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
 #upper { cursor: grab; }
 @media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+/* Responsive: base segura para teléfonos */
+img, svg, canvas { max-width: 100%; }
+body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+@media (max-width: 380px) { nav button, .btn { padding-inline: 12px; } .choices { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
+@media (pointer: coarse) { .btn, nav button { min-height: 44px; } }
 </style>
 
 <div class="wrap">

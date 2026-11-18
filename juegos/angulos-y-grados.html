@@ -62,6 +62,11 @@ nav button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
 #ray { cursor: grab; }
 button:focus-visible, input:focus-visible { outline: 4px solid var(--obtuso); outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .btn, .rule { transition: none; } }
+/* Responsive: base segura para teléfonos */
+img, svg, canvas { max-width: 100%; }
+body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+@media (max-width: 380px) { nav button, .btn { padding-inline: 12px; } .choices { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); } }
+@media (pointer: coarse) { .btn, nav button { min-height: 44px; } }
 </style>
 
 <div class="wrap">

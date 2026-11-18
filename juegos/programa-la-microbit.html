@@ -86,6 +86,11 @@ canvas { width: 100%; height: auto; aspect-ratio: 1; max-width: 100%; display: b
 .hintbox[hidden], .btn[hidden] { display: none; }
 button:focus-visible { outline: 4px solid #3A86FF; outline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) { .pb, .btn { transition: none; } }
+/* Responsive: base segura para teléfonos */
+img, svg, canvas { max-width: 100%; }
+body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+@media (pointer: coarse) { .step button { width: 40px; height: 40px; } .del { width: 42px; height: 42px; } .pb { padding: 12px 14px; } .iconpick { min-height: 40px; } }
+@media (max-width: 380px) { .btn { font-size: 18px; padding: 10px 12px; } .levels button { font-size: 16px; padding: 8px 10px; } }
 </style>
 
 </head>
