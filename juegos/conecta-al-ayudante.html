@@ -1,0 +1,474 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Conecta al Ayudante</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&family=JetBrains+Mono:wght@700;800&display=swap">
+<style>
+/* Layout: arriba la misión y la lista de pasos; al centro el banco de trabajo con las dos placas; abajo el mensaje y el código de A y B */
+:root {
+  --bg: #FFF8EC; --card: #FFFDF8; --ink: #1F2A44; --soft: #3B4A66;
+  --orange: #FF8A3D; --orange-d: #C2410C; --blue: #3A86FF; --blue-d: #1D5FD1;
+  --green: #3BB273; --green-d: #1F7A4D; --yellow: #FFD23F; --mag: #B000B0; --mc-green: #0E8A2E;
+  --display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  --body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  --mono: 'JetBrains Mono', 'Courier New', monospace;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; margin: 0; padding-inline: 16px; padding-block: 16px 40px; }
+.wrap { max-width: 1240px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 48px); margin: 0; line-height: 1; }
+.hdr-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.pill { font-family: var(--display); font-weight: 600; font-size: 24px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 18px; }
+.btn { font-family: var(--display); font-weight: 600; font-size: 19px; padding: 9px 16px; border-radius: 16px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 4px 4px 0 var(--ink); }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.steps { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.step { display: flex; align-items: center; gap: 10px; background: var(--card); border: 3px solid var(--ink); border-radius: 18px; padding: 10px 12px; min-width: 0; }
+.step .n { flex: none; width: 36px; height: 36px; border-radius: 50%; border: 3px solid var(--ink); display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: 20px; background: var(--card); }
+.step p { margin: 0; font-weight: 800; font-size: 16px; line-height: 1.25; min-width: 0; }
+.step.done { background: #DDF4E7; border-color: var(--green-d); }
+.step.done .n { background: var(--green-d); border-color: var(--green-d); color: #fff; }
+.step.now { box-shadow: 0 0 0 4px var(--yellow); }
+.board { background: var(--card); border: 4px solid var(--ink); border-radius: 26px; padding: 8px; box-shadow: 8px 8px 0 var(--ink); }
+.board svg { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+.lab { font-family: var(--body); font-weight: 800; fill: #FFF8EC; }
+.lab.ink { fill: var(--ink); }
+.lab.mono { font-family: var(--mono); }
+.lab.big { font-family: var(--display); font-weight: 700; }
+.hit { fill: transparent; cursor: pointer; }
+.hit:focus { outline: none; }
+.hit:focus-visible { stroke: var(--blue); stroke-width: 5; }
+.src-ring { fill: none; stroke: var(--yellow); stroke-width: 6; opacity: 0; pointer-events: none; }
+.src-ring.on { opacity: 1; animation: pulse 1s ease-in-out infinite; }
+.hint-ring { fill: none; stroke: #FF3B9A; stroke-width: 6; stroke-dasharray: 10 8; pointer-events: none; animation: pulse .9s ease-in-out infinite; }
+@keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: .35; } }
+.bottom { display: flex; flex-wrap: wrap; gap: 14px; align-items: stretch; }
+.msg { flex: 1 1 380px; min-width: 0; background: var(--card); border: 4px solid var(--ink); border-radius: 22px; padding: 14px 18px; display: flex; gap: 14px; align-items: center; }
+.msg .face { flex: none; width: 64px; height: 64px; border-radius: 50%; background: var(--blue); border: 4px solid var(--ink); display: flex; align-items: center; justify-content: center; font-size: 34px; }
+.msg p { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(20px, 3vw, 26px); line-height: 1.25; }
+.msg p.ok { color: var(--green-d); } .msg p.no { color: var(--orange-d); }
+.code { flex: 1 1 380px; min-width: 0; display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-start; }
+.stack { display: inline-flex; flex-direction: column; border-radius: 10px; overflow: hidden; font-family: var(--mono); font-weight: 800; font-size: 15px; color: #fff; background: var(--mag); transition: box-shadow .2s, transform .2s; }
+.stack .hat { padding: 7px 12px; }
+.stack .inner { margin: 0 0 8px 14px; padding: 6px 10px; border-radius: 6px 0 0 6px; background: var(--mc-green); display: flex; gap: 6px; align-items: center; white-space: nowrap; }
+.num { background: #fff; color: var(--ink); border-radius: 999px; padding: 1px 9px; }
+.stack.run { box-shadow: 0 0 0 5px var(--yellow); transform: scale(1.04); }
+.stack.off { opacity: .5; }
+button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 720px) { .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (prefers-reduced-motion: reduce) { .src-ring.on, .hint-ring { animation: none; } .stack { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>¡Conecta al ayudante!</h1>
+    <div class="hdr-right">
+      <span class="pill" aria-live="polite">⭐ <span id="stars">0</span></span>
+      <button class="btn" id="hintBtn">💡 Pista</button>
+      <button class="btn" id="resetBtn">↺ Empezar de nuevo</button>
+    </div>
+  </header>
+
+  <div class="steps" role="list">
+    <div class="step now" id="st1" role="listitem"><span class="n">1</span><p>Conecta los 4 cables del puerto IIC</p></div>
+    <div class="step" id="st2" role="listitem"><span class="n">2</span><p>Conecta las pilas a la bornera azul</p></div>
+    <div class="step" id="st3" role="listitem"><span class="n">3</span><p>Enchufa el servo en el canal 0</p></div>
+    <div class="step" id="st4" role="listitem"><span class="n">4</span><p>Enciende y prueba A y B</p></div>
+  </div>
+
+  <div class="board">
+    <svg id="svg" viewBox="0 0 1664 700" role="group" aria-label="Banco de trabajo: Motor:bit a la izquierda, PCA9685 a la derecha, pilas y servo">
+      <!-- ===== Motor:bit ===== -->
+      <rect x="4" y="150" width="446" height="450" rx="22" fill="#2A2E37" stroke="#1F2A44" stroke-width="6"/>
+      <rect x="60" y="30" width="330" height="130" rx="12" fill="#1C2230" stroke="#C9A227" stroke-width="4"/>
+      <g id="leds"></g>
+      <rect x="40" y="148" width="370" height="30" rx="4" fill="#0E121A"/>
+      <text class="lab" x="225" y="142" text-anchor="middle" font-size="20">micro:bit</text>
+      <g id="mbButtons">
+        <circle id="btnA" cx="110" cy="80" r="20" fill="#9AA3B5" stroke="#0E121A" stroke-width="3"/>
+        <circle id="btnB" cx="340" cy="80" r="20" fill="#9AA3B5" stroke="#0E121A" stroke-width="3"/>
+        <text class="lab" x="110" y="122" text-anchor="middle" font-size="22">A</text>
+        <text class="lab" x="340" y="122" text-anchor="middle" font-size="22">B</text>
+      </g>
+      <g stroke="#0E121A" stroke-width="2">
+        <rect x="18" y="205" width="14" height="14" fill="#1F2A44"/><rect x="34" y="205" width="14" height="14" fill="#E5484D"/><rect x="50" y="205" width="14" height="14" fill="#FFD23F"/>
+        <rect x="18" y="250" width="14" height="14" fill="#1F2A44"/><rect x="34" y="250" width="14" height="14" fill="#E5484D"/><rect x="50" y="250" width="14" height="14" fill="#FFD23F"/>
+        <rect x="18" y="295" width="14" height="14" fill="#1F2A44"/><rect x="34" y="295" width="14" height="14" fill="#E5484D"/><rect x="50" y="295" width="14" height="14" fill="#FFD23F"/>
+        <rect x="18" y="340" width="14" height="14" fill="#1F2A44"/><rect x="34" y="340" width="14" height="14" fill="#E5484D"/><rect x="50" y="340" width="14" height="14" fill="#FFD23F"/>
+        <rect x="18" y="385" width="14" height="14" fill="#1F2A44"/><rect x="34" y="385" width="14" height="14" fill="#E5484D"/><rect x="50" y="385" width="14" height="14" fill="#FFD23F"/>
+        <rect x="18" y="430" width="14" height="14" fill="#1F2A44"/><rect x="34" y="430" width="14" height="14" fill="#E5484D"/><rect x="50" y="430" width="14" height="14" fill="#FFD23F"/>
+        <rect x="380" y="208" width="14" height="14" fill="#1F2A44"/><rect x="396" y="208" width="14" height="14" fill="#E5484D"/><rect x="412" y="208" width="14" height="14" fill="#3A86FF"/>
+        <rect x="380" y="232" width="14" height="14" fill="#1F2A44"/><rect x="396" y="232" width="14" height="14" fill="#E5484D"/><rect x="412" y="232" width="14" height="14" fill="#3A86FF"/>
+        <rect x="380" y="256" width="14" height="14" fill="#1F2A44"/><rect x="396" y="256" width="14" height="14" fill="#E5484D"/><rect x="412" y="256" width="14" height="14" fill="#3A86FF"/>
+        <rect x="380" y="280" width="14" height="14" fill="#1F2A44"/><rect x="396" y="280" width="14" height="14" fill="#E5484D"/><rect x="412" y="280" width="14" height="14" fill="#3A86FF"/>
+      </g>
+      <text class="lab big" x="90" y="276" font-size="40">Motor:bit</text>
+      <rect x="300" y="262" width="50" height="24" rx="5" fill="#D9DEE8" stroke="#0E121A" stroke-width="2"/>
+      <rect x="326" y="265" width="20" height="18" rx="3" fill="#1F2A44"/>
+      <text class="lab" x="276" y="312" font-size="20">3.3V/5V</text>
+      <rect x="398" y="340" width="44" height="160" rx="6" fill="#0E121A"/>
+      <g stroke="#0E121A" stroke-width="2">
+        <rect x="409" y="349" width="22" height="22" fill="#1F2A44" stroke="#9AA3B5"/><rect x="409" y="389" width="22" height="22" fill="#E5484D"/>
+        <rect x="409" y="429" width="22" height="22" fill="#3A86FF"/><rect x="409" y="469" width="22" height="22" fill="#3A86FF"/>
+      </g>
+      <g class="lab mono" font-size="22" text-anchor="end"><text x="392" y="368">G</text><text x="392" y="408">V</text><text x="392" y="448">SCL P19</text><text x="392" y="488">SDA P20</text></g>
+      <text class="lab" x="420" y="526" text-anchor="middle" font-size="22">IIC</text>
+      <circle cx="120" cy="400" r="30" fill="#0E121A" stroke="#5B6478" stroke-width="3"/><circle cx="120" cy="400" r="6" fill="#5B6478"/>
+      <rect x="160" y="430" width="70" height="44" rx="4" fill="#0E121A"/>
+      <g stroke="#0E121A" stroke-width="3"><rect x="60" y="540" width="62" height="50" rx="5" fill="#2E9E62"/><rect x="140" y="540" width="62" height="50" rx="5" fill="#2E9E62"/><rect x="270" y="540" width="62" height="50" rx="5" fill="#2E9E62"/></g>
+      <g fill="#D9DEE8"><circle cx="76" cy="565" r="9"/><circle cx="106" cy="565" r="9"/><circle cx="156" cy="565" r="9"/><circle cx="186" cy="565" r="9"/><circle cx="286" cy="565" r="9"/><circle cx="316" cy="565" r="9"/></g>
+      <g class="lab" font-size="22" text-anchor="middle"><text x="91" y="530">M1</text><text x="171" y="530">M2</text><text x="301" y="530">6–12 V</text></g>
+      <g stroke-width="10" stroke-linecap="round"><line x1="286" y1="590" x2="286" y2="625" stroke="#E5484D"/><line x1="316" y1="590" x2="316" y2="625" stroke="#3A4256"/></g>
+      <rect x="210" y="620" width="180" height="56" rx="12" fill="#FFD23F" stroke="#1F2A44" stroke-width="5"/>
+      <text class="lab ink" x="300" y="656" text-anchor="middle" font-size="24">Pilas 6–12 V</text>
+      <!-- interruptor ON/OFF -->
+      <g id="power">
+        <rect x="352" y="540" width="74" height="50" rx="10" fill="#D9DEE8" stroke="#0E121A" stroke-width="3"/>
+        <rect id="powerKnob" x="358" y="546" width="30" height="38" rx="6" fill="#1F2A44"/>
+        <text id="powerTxt" class="lab ink" x="389" y="616" text-anchor="middle" font-size="20">OFF</text>
+      </g>
+
+      <!-- ===== PCA9685 ===== -->
+      <rect x="780" y="300" width="720" height="260" rx="18" fill="#1F4E9E" stroke="#1F2A44" stroke-width="6"/>
+      <rect x="790" y="320" width="40" height="230" rx="6" fill="#0E121A"/>
+      <rect x="1450" y="320" width="40" height="230" rx="6" fill="#0E121A"/>
+      <g fill="#C9A227">
+        <circle cx="810" cy="340" r="10"/><circle cx="810" cy="378" r="10"/><circle cx="810" cy="416" r="10"/><circle cx="810" cy="454" r="10"/><circle cx="810" cy="492" r="10"/><circle cx="810" cy="530" r="10"/>
+        <circle cx="1470" cy="340" r="10"/><circle cx="1470" cy="378" r="10"/><circle cx="1470" cy="416" r="10"/><circle cx="1470" cy="454" r="10"/><circle cx="1470" cy="492" r="10"/><circle cx="1470" cy="530" r="10"/>
+      </g>
+      <g class="lab mono" font-size="22"><text x="840" y="348">GND</text><text x="840" y="386">OE</text><text x="840" y="424">SCL</text><text x="840" y="462">SDA</text><text x="840" y="500">VCC</text><text x="840" y="538">V+</text></g>
+      <text class="lab big" x="950" y="364" font-size="36">PCA9685</text>
+      <text class="lab" x="950" y="394" font-size="22">el ayudante</text>
+      <circle id="pcaLed" cx="1110" cy="410" r="9" fill="#2A3A30" stroke="#0E121A" stroke-width="2"/>
+      <rect x="1140" y="380" width="90" height="52" rx="4" fill="#0E121A"/>
+      <circle cx="1272" cy="348" r="24" fill="#0E121A" stroke="#9AA3B5" stroke-width="3"/>
+      <path d="M1252 336 A24 24 0 0 1 1292 336" fill="none" stroke="#9AA3B5" stroke-width="5"/>
+      <g fill="#C9A227"><rect x="1330" y="318" width="12" height="12"/><rect x="1348" y="318" width="12" height="12"/><rect x="1366" y="318" width="12" height="12"/><rect x="1384" y="318" width="12" height="12"/><rect x="1402" y="318" width="12" height="12"/><rect x="1420" y="318" width="12" height="12"/></g>
+      <text class="lab" x="1330" y="356" font-size="20">A0–A5</text>
+      <g id="channels"></g>
+      <!-- bornera azul -->
+      <rect x="1118" y="268" width="104" height="52" rx="6" fill="#3A86FF" stroke="#0E121A" stroke-width="4"/>
+      <g fill="#D9DEE8" stroke="#0E121A" stroke-width="3"><circle cx="1145" cy="294" r="13"/><circle cx="1195" cy="294" r="13"/></g>
+      <g class="lab ink" font-size="20" text-anchor="middle"><text x="1145" y="258">V+</text><text x="1195" y="258">GND</text></g>
+      <text class="lab ink" x="1108" y="292" text-anchor="end" font-size="20">bornera azul</text>
+      <!-- pilas 5 V -->
+      <rect x="1360" y="150" width="230" height="64" rx="12" fill="#FFD23F" stroke="#1F2A44" stroke-width="5"/>
+      <text class="lab ink" x="1475" y="190" text-anchor="middle" font-size="24">Pilas 5 V</text>
+      <circle cx="1380" cy="232" r="14" fill="#E5484D" stroke="#1F2A44" stroke-width="3"/>
+      <circle cx="1440" cy="232" r="14" fill="#3A4256" stroke="#1F2A44" stroke-width="3"/>
+      <g class="lab ink" font-size="22" text-anchor="middle"><text x="1380" y="270">+</text><text x="1440" y="270">−</text></g>
+      <!-- servo -->
+      <g id="servo">
+        <path d="M1474 588 A58 58 0 0 1 1590 588 Z" fill="#FFF1CF" stroke="#1F2A44" stroke-width="3"/>
+        <g class="lab ink" font-size="16" text-anchor="middle"><text x="1600" y="606">0°</text><text x="1532" y="524">90°</text></g>
+        <rect x="1480" y="588" width="104" height="76" rx="12" fill="#EFE7FA" stroke="#1F2A44" stroke-width="5"/>
+        <g id="arm"><line x1="1532" y1="588" x2="1592" y2="588" stroke="#1F2A44" stroke-width="14" stroke-linecap="round"/></g>
+        <circle cx="1532" cy="588" r="13" fill="#FF8A3D" stroke="#1F2A44" stroke-width="4"/>
+        <text class="lab ink" x="1532" y="690" text-anchor="middle" font-size="22">Servo1</text>
+      </g>
+
+      <g id="wires"></g>
+      <g id="hints"></g>
+      <line id="temp" stroke="#1F2A44" stroke-width="10" stroke-linecap="round" stroke-dasharray="14 10" opacity="0"/>
+      <g id="rings"></g>
+      <g id="hits"></g>
+    </svg>
+  </div>
+
+  <div class="bottom">
+    <div class="msg">
+      <div class="face" aria-hidden="true">🤖</div>
+      <p id="msg" aria-live="polite">Toca un pin del puerto IIC de la Motor:bit y después toca su pareja en el PCA9685. ¡También puedes arrastrar!</p>
+    </div>
+    <div class="code" aria-label="El código de la micro:bit">
+      <div class="stack off" id="codeA"><div class="hat">al presionarse el botón A</div><div class="inner">Servo1 <span class="num">90</span> <span class="num">64</span></div></div>
+      <div class="stack off" id="codeB"><div class="hat">al presionarse el botón B</div><div class="inner">Servo1 <span class="num">0</span> <span class="num">64</span></div></div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const svg = $('svg');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const el = (tag, attrs, parent) => { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; };
+
+  // ---- canales del PCA9685 (4 grupos de 4) ----
+  const CH = [];
+  const chG = $('channels');
+  for (let g = 0; g < 4; g++) {
+    const gx = 948 + g * 124;
+    el('rect', { x: gx, y: 462, width: 96, height: 88, rx: 4, fill: '#0E121A' }, chG);
+    for (let j = 0; j < 4; j++) {
+      const cx = 960 + g * 124 + j * 26, n = g * 4 + j;
+      CH.push({ n, x: cx });
+      el('rect', { x: cx - 9, y: 465, width: 18, height: 18, fill: '#FFD23F', stroke: '#0E121A' }, chG);
+      el('rect', { x: cx - 9, y: 495, width: 18, height: 18, fill: '#E5484D', stroke: '#0E121A' }, chG);
+      el('rect', { x: cx - 9, y: 525, width: 18, height: 18, fill: '#5B6478', stroke: '#0E121A' }, chG);
+    }
+  }
+  const t0 = el('text', { x: 960, y: 452, 'text-anchor': 'middle', 'font-size': 18, class: 'lab' }, chG); t0.textContent = '0';
+  const t15 = el('text', { x: 1350 + 26 * 2 + 4, y: 452, 'text-anchor': 'middle', 'font-size': 18, class: 'lab' }, chG); t15.textContent = '15';
+
+  // ---- LEDs de la micro:bit ----
+  const LED = [];
+  for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) LED.push(el('circle', { cx: 193 + c * 16, cy: 52 + r * 16, r: 5, fill: '#3A1A1A' }, $('leds')));
+  const ICON = { off: '0'.repeat(25), dots: '0000000000001000000000000', happy: '0000001010000001000101110', up: '0010001110101010010000100', right: '0010000010111110001000100', heart: '0101011111111110111000100' };
+  const showIcon = p => LED.forEach((d, i) => d.setAttribute('fill', p[i] === '1' ? '#FF3B30' : '#3A1A1A'));
+
+  // ---- fuentes y destinos ----
+  const SRC = {
+    G:     { x: 420, y: 360, color: '#3A4256', group: 'iic', pair: 'pGND', name: 'G' },
+    V:     { x: 420, y: 400, color: '#E5484D', group: 'iic', pair: 'pVCC', name: 'V' },
+    SCL:   { x: 420, y: 440, color: '#3A86FF', group: 'iic', pair: 'pSCL', name: 'SCL' },
+    SDA:   { x: 420, y: 480, color: '#FFD23F', group: 'iic', pair: 'pSDA', name: 'SDA' },
+    batP:  { x: 1380, y: 232, color: '#E5484D', group: 'bat', pair: 'tP', name: '+' },
+    batN:  { x: 1440, y: 232, color: '#3A4256', group: 'bat', pair: 'tN', name: '−' },
+    plug:  { x: 1454, y: 640, color: '#FF8A3D', group: 'srv', pair: 'ch0', name: 'servo' }
+  };
+  const TGT = {
+    pGND: { x: 810, y: 340, group: 'iic', name: 'GND' }, pOE: { x: 810, y: 378, group: 'iic', name: 'OE' },
+    pSCL: { x: 810, y: 416, group: 'iic', name: 'SCL' }, pSDA: { x: 810, y: 454, group: 'iic', name: 'SDA' },
+    pVCC: { x: 810, y: 492, group: 'iic', name: 'VCC' }, pVP: { x: 810, y: 530, group: 'iic', name: 'V+' },
+    tP: { x: 1145, y: 294, group: 'bat', name: 'V+' }, tN: { x: 1195, y: 294, group: 'bat', name: 'GND' }
+  };
+  CH.forEach(c => TGT['ch' + c.n] = { x: c.x, y: 505, group: 'srv', name: 'canal ' + c.n, ch: c.n });
+
+  // dibujar el enchufe del servo (sin conectar)
+  const plugG = el('g', {}, $('wires'));
+
+  // zonas táctiles
+  const hits = $('hits'), rings = $('rings');
+  const ringOf = {};
+  function addHit(id, o, isSrc) {
+    const big = id.startsWith('ch') ? null : 26;
+    const h = big
+      ? el('circle', { cx: o.x, cy: o.y, r: big, class: 'hit', tabindex: 0, role: 'button' }, hits)
+      : el('rect', { x: o.x - 12, y: 460, width: 24, height: 92, class: 'hit', tabindex: 0, role: 'button' }, hits);
+    h.dataset[isSrc ? 'src' : 'tgt'] = id;
+    h.setAttribute('aria-label', isSrc ? `Cable ${o.name}` : `Pin ${o.name}`);
+    if (isSrc) ringOf[id] = el('circle', { cx: o.x, cy: o.y, r: 22, class: 'src-ring' }, rings);
+    return h;
+  }
+  Object.entries(SRC).forEach(([k, o]) => addHit(k, o, true));
+  Object.entries(TGT).forEach(([k, o]) => addHit(k, o, false));
+  const pwrHit = el('rect', { x: 346, y: 534, width: 86, height: 62, class: 'hit', tabindex: 0, role: 'button', 'aria-label': 'Interruptor de encendido' }, hits);
+  const aHit = el('circle', { cx: 110, cy: 80, r: 28, class: 'hit', tabindex: 0, role: 'button', 'aria-label': 'Botón A de la micro:bit' }, hits);
+  const bHit = el('circle', { cx: 340, cy: 80, r: 28, class: 'hit', tabindex: 0, role: 'button', 'aria-label': 'Botón B de la micro:bit' }, hits);
+
+  // ---- estado ----
+  let conn = {}, pending = null, power = false, stars = 0, triedA = false, triedB = false, won = false, angle = 0, stepStars = {};
+  const msg = (t, cls = '') => { $('msg').textContent = t; $('msg').className = cls; };
+  const addStar = () => { stars++; $('stars').textContent = stars; };
+
+  let ac;
+  function beep(type) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+      o.connect(g); g.connect(ac.destination);
+      const seq = { click: [[660, .06]], ok: [[523, .08], [784, .12]], no: [[220, .25]], win: [[523, .1], [659, .1], [784, .1], [1046, .25]], servo: [[300, .08], [360, .08], [420, .08]] }[type];
+      let t = n; o.type = type === 'no' ? 'sawtooth' : 'triangle';
+      seq.forEach(([f, d]) => { o.frequency.setValueAtTime(f, t); t += d; });
+      g.gain.setValueAtTime(.1, n); g.gain.exponentialRampToValueAtTime(.001, t + .05); o.start(n); o.stop(t + .06);
+    } catch (e) {}
+  }
+
+  // ---- dibujar cables ----
+  function wirePath(s, t, kind) {
+    if (kind === 'iic') { const mx = (s.x + t.x) / 2; return `M${s.x} ${s.y} C${mx} ${s.y} ${mx} ${t.y} ${t.x} ${t.y}`; }
+    if (kind === 'bat') return `M${s.x} ${s.y} C${s.x} ${s.y + 40} ${t.x} ${t.y - 60} ${t.x} ${t.y}`;
+    return '';
+  }
+  function drawPlug() {
+    plugG.innerHTML = '';
+    const target = conn.plug ? TGT[conn.plug] : null;
+    const sx = 1480, sy = 640; // salida del cable del servo
+    const cols = ['#FF8A3D', '#E5484D', '#7A4A2A'];
+    if (target) {
+      const x = target.x;
+      cols.forEach((c, i) => {
+        const py = 474 + i * 30;
+        el('path', { d: `M${x} ${py} C${x} 600 ${sx - 120} ${sy + i * 8} ${sx} ${sy - 8 + i * 8}`, fill: 'none', stroke: '#1F2A44', 'stroke-width': 11, 'stroke-linecap': 'round' }, plugG);
+        el('path', { d: `M${x} ${py} C${x} 600 ${sx - 120} ${sy + i * 8} ${sx} ${sy - 8 + i * 8}`, fill: 'none', stroke: c, 'stroke-width': 6, 'stroke-linecap': 'round' }, plugG);
+      });
+      el('rect', { x: x - 13, y: 460, width: 26, height: 90, rx: 5, fill: 'none', stroke: '#FFD23F', 'stroke-width': 4 }, plugG);
+    } else {
+      cols.forEach((c, i) => {
+        el('line', { x1: sx, y1: sy - 8 + i * 8, x2: 1466, y2: sy - 8 + i * 8, stroke: c, 'stroke-width': 6 }, plugG);
+      });
+      el('rect', { x: 1440, y: 624, width: 28, height: 32, rx: 5, fill: '#1F2A44', stroke: '#0E121A', 'stroke-width': 2 }, plugG);
+      el('rect', { x: 1444, y: 628, width: 6, height: 24, fill: '#FF8A3D' }, plugG);
+      el('rect', { x: 1451, y: 628, width: 6, height: 24, fill: '#E5484D' }, plugG);
+      el('rect', { x: 1458, y: 628, width: 6, height: 24, fill: '#7A4A2A' }, plugG);
+    }
+  }
+  function drawWires() {
+    const w = $('wires'); [...w.children].forEach(c => { if (c !== plugG) c.remove(); });
+    for (const [s, t] of Object.entries(conn)) {
+      if (s === 'plug') continue;
+      const S = SRC[s], T = TGT[t], d = wirePath(S, T, S.group);
+      w.insertBefore(el('path', { d, fill: 'none', stroke: '#1F2A44', 'stroke-width': S.group === 'iic' ? 20 : 16, 'stroke-linecap': 'round' }), plugG);
+      w.insertBefore(el('path', { d, fill: 'none', stroke: S.color, 'stroke-width': S.group === 'iic' ? 12 : 9, 'stroke-linecap': 'round' }), plugG);
+    }
+    drawPlug();
+    Object.keys(SRC).forEach(k => { const h = hits.querySelector(`[data-src="${k}"]`); h.style.display = conn[k] ? 'none' : ''; });
+  }
+
+  // ---- pasos ----
+  const iicDone = () => ['G', 'V', 'SCL', 'SDA'].every(k => conn[k]);
+  const batDone = () => conn.batP && conn.batN;
+  const srvDone = () => conn.plug === 'ch0';
+  function updateSteps() {
+    const d = [iicDone(), batDone(), srvDone(), won];
+    const firstOpen = d.indexOf(false);
+    d.forEach((v, i) => { const s = $('st' + (i + 1)); s.classList.toggle('done', v); s.classList.toggle('now', i === firstOpen); });
+    d.slice(0, 3).forEach((v, i) => { if (v && !stepStars[i]) { stepStars[i] = true; addStar(); } });
+  }
+  function nextMessage() {
+    if (!iicDone()) return 'Sigue con los cables del puerto IIC: cada uno va al pin que se llama igual.';
+    if (!batDone()) return '¡Cables listos! Ahora conecta las pilas de 5 V: el + al tornillo V+ y el − al tornillo GND.';
+    if (!srvDone()) return '¡Muy bien! Ahora toca el enchufe del servo y llévalo al canal 0.';
+    if (!power) return '¡Todo conectado! Toca el interruptor OFF de la Motor:bit para encender.';
+    return 'Presiona el botón A o el B de la micro:bit.';
+  }
+
+  // ---- conectar ----
+  function setPending(id) {
+    pending = id;
+    Object.entries(ringOf).forEach(([k, r]) => r.classList.toggle('on', k === id));
+    $('temp').setAttribute('opacity', id ? 1 : 0);
+    if (id) { const s = SRC[id]; $('temp').setAttribute('x1', s.x); $('temp').setAttribute('y1', s.y); $('temp').setAttribute('x2', s.x); $('temp').setAttribute('y2', s.y); $('temp').setAttribute('stroke', s.color); }
+  }
+  function tryConnect(src, tgt) {
+    const S = SRC[src], T = TGT[tgt];
+    if (S.group !== T.group) { beep('no'); msg(S.group === 'iic' ? 'Este cable va a los pines del costado del PCA9685.' : S.group === 'bat' ? 'Las pilas van a la bornera azul de tornillos.' : 'El servo se enchufa abajo, en los canales.', 'no'); return; }
+    if (Object.values(conn).includes(tgt) && conn[src] !== tgt) { beep('no'); msg('Ese lugar ya está ocupado.', 'no'); return; }
+    if (S.pair !== tgt) {
+      beep('no');
+      if (S.group === 'iic') msg(T.name === 'OE' || T.name === 'V+' ? `¡Ups! ${T.name} se queda libre. El cable ${S.name} va al pin ${TGT[S.pair].name}.` : `¡Ups! Ese es ${T.name}. El cable ${S.name} va al pin ${TGT[S.pair].name}.`, 'no');
+      else if (S.group === 'bat') msg(`¡Cuidado! El ${S.name} va al tornillo ${TGT[S.pair].name}.`, 'no');
+      else msg(`Ese es el ${T.name}. El Servo1 va en el canal 0, el primero de la izquierda.`, 'no');
+      return;
+    }
+    conn[src] = tgt; beep('ok'); setPending(null); clearHint(); drawWires(); updateSteps();
+    msg(S.group === 'iic' ? `¡Bien! ${S.name} con ${T.name}. ${iicDone() ? '' : nextMessage()}`.trim() : nextMessage(), 'ok');
+    if (iicDone() && S.group === 'iic') msg(nextMessage(), 'ok');
+  }
+
+  function svgPoint(ev) { const p = svg.createSVGPoint(); p.x = ev.clientX; p.y = ev.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); }
+  let downAt = null;
+  svg.addEventListener('pointerdown', ev => {
+    const h = ev.target.closest('.hit'); if (!h) { if (pending) setPending(null); return; }
+    ev.preventDefault();
+    if (h === pwrHit) return togglePower();
+    if (h === aHit) return pressBtn('A');
+    if (h === bHit) return pressBtn('B');
+    if (h.dataset.src) { if (power) { msg('Primero apaga la Motor:bit para mover cables.', 'no'); return; } beep('click'); setPending(h.dataset.src); downAt = { x: ev.clientX, y: ev.clientY }; svg.setPointerCapture(ev.pointerId); msg('Ahora toca o arrastra hasta su pareja.'); return; }
+    if (h.dataset.tgt && pending) tryConnect(pending, h.dataset.tgt);
+  });
+  svg.addEventListener('pointermove', ev => {
+    if (!pending) return;
+    const p = svgPoint(ev); $('temp').setAttribute('x2', p.x); $('temp').setAttribute('y2', p.y);
+  });
+  svg.addEventListener('pointerup', ev => {
+    if (!pending || !downAt) return;
+    const moved = Math.hypot(ev.clientX - downAt.x, ev.clientY - downAt.y) > 12; downAt = null;
+    if (!moved) return;
+    const under = document.elementFromPoint(ev.clientX, ev.clientY);
+    const t = under && under.closest && under.closest('[data-tgt]');
+    if (t) tryConnect(pending, t.dataset.tgt); else { setPending(null); msg('Suelta el cable justo encima de su pareja.', 'no'); }
+  });
+  hits.addEventListener('keydown', ev => {
+    if (ev.key !== 'Enter' && ev.key !== ' ') return;
+    ev.preventDefault();
+    const h = ev.target;
+    if (h === pwrHit) return togglePower();
+    if (h === aHit) return pressBtn('A');
+    if (h === bHit) return pressBtn('B');
+    if (h.dataset.src) { if (power) return; setPending(h.dataset.src); msg('Ahora elige su pareja con Tab y presiona Enter.'); return; }
+    if (h.dataset.tgt && pending) tryConnect(pending, h.dataset.tgt);
+  });
+
+  // ---- encender y probar ----
+  function togglePower() {
+    if (!power) {
+      const falta = [];
+      if (!iicDone()) falta.push('los 4 cables'); if (!batDone()) falta.push('las pilas'); if (!srvDone()) falta.push('el servo en el canal 0');
+      if (falta.length) { beep('no'); msg(`Todavía falta conectar: ${falta.join(', ')}. ¡Siempre se conecta con todo apagado!`, 'no'); return; }
+      power = true; beep('ok');
+      $('powerKnob').setAttribute('x', 390); $('powerKnob').setAttribute('fill', '#2E9E62'); $('powerTxt').textContent = 'ON';
+      $('pcaLed').setAttribute('fill', '#5CFF7A');
+      showIcon(ICON.happy); $('codeA').classList.remove('off'); $('codeB').classList.remove('off');
+      $('btnA').setAttribute('fill', '#FFD23F'); $('btnB').setAttribute('fill', '#FFD23F');
+      msg('¡Se prendió la lucecita del ayudante! Presiona el botón A o el B de la micro:bit.', 'ok');
+    } else {
+      power = false; beep('click');
+      $('powerKnob').setAttribute('x', 358); $('powerKnob').setAttribute('fill', '#1F2A44'); $('powerTxt').textContent = 'OFF';
+      $('pcaLed').setAttribute('fill', '#2A3A30'); showIcon(ICON.off);
+      $('codeA').classList.add('off'); $('codeB').classList.add('off');
+      $('btnA').setAttribute('fill', '#9AA3B5'); $('btnB').setAttribute('fill', '#9AA3B5');
+      msg('Apagado. Toca el interruptor para encender otra vez.');
+    }
+  }
+  function setArm(a) { $('arm').setAttribute('transform', `rotate(${-a} 1532 588)`); }
+  function moveServo(to) {
+    beep('servo');
+    if (reduce) { angle = to; setArm(to); return; }
+    const from = angle, t0 = performance.now();
+    const f = now => { const t = Math.min(1, (now - t0) / 600), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; setArm(from + (to - from) * e); if (t < 1) requestAnimationFrame(f); else angle = to; };
+    requestAnimationFrame(f);
+  }
+  function pressBtn(which) {
+    if (!power) { beep('no'); msg('La micro:bit está apagada. Primero conecta todo y enciende.', 'no'); return; }
+    const card = $('code' + which), other = $('code' + (which === 'A' ? 'B' : 'A'));
+    card.classList.add('run'); other.classList.remove('run');
+    setTimeout(() => card.classList.remove('run'), 900);
+    if (which === 'A') { triedA = true; showIcon(ICON.up); moveServo(90); msg('Botón A: ¡el Servo1 va a 90°! El brazo queda paradito, un ángulo recto.', 'ok'); }
+    else { triedB = true; showIcon(ICON.right); moveServo(0); msg('Botón B: ¡el Servo1 vuelve a 0°! El brazo queda acostado.', 'ok'); }
+    if (triedA && triedB && !won) {
+      won = true; addStar(); updateSteps();
+      setTimeout(() => { beep('win'); showIcon(ICON.heart); msg('¡Lo lograste! Conectaste al ayudante y el robot obedece tu código. ⭐', 'ok'); }, 900);
+    }
+  }
+
+  // ---- pista ----
+  function clearHint() { $('hints').innerHTML = ''; }
+  $('hintBtn').addEventListener('click', () => {
+    clearHint();
+    let s = null, t = null;
+    for (const k of ['G', 'V', 'SCL', 'SDA', 'batP', 'batN', 'plug']) if (!conn[k]) { s = k; t = SRC[k].pair; break; }
+    if (!s) { if (!power) { el('rect', { x: 340, y: 528, width: 98, height: 74, rx: 12, class: 'hint-ring' }, $('hints')); msg('Pista: toca el interruptor OFF para encender.'); }
+              else { el('circle', { cx: 110, cy: 80, r: 30, class: 'hint-ring' }, $('hints')); el('circle', { cx: 340, cy: 80, r: 30, class: 'hint-ring' }, $('hints')); msg('Pista: presiona los botones A y B de la micro:bit.'); }
+              return; }
+    const S = SRC[s], T = TGT[t];
+    el('circle', { cx: S.x, cy: S.y, r: 30, class: 'hint-ring' }, $('hints'));
+    if (t.startsWith('ch')) el('rect', { x: T.x - 16, y: 456, width: 32, height: 98, rx: 8, class: 'hint-ring' }, $('hints'));
+    else el('circle', { cx: T.x, cy: T.y, r: 30, class: 'hint-ring' }, $('hints'));
+    msg(`Pista: une ${S.group === 'srv' ? 'el enchufe del servo' : S.group === 'bat' ? 'el ' + S.name + ' de las pilas' : 'el cable ' + S.name} con ${T.name}.`);
+  });
+
+  // ---- reiniciar ----
+  function reset() {
+    conn = {}; pending = null; power = false; triedA = triedB = won = false; stepStars = {}; stars = 0; $('stars').textContent = 0; angle = 0;
+    setPending(null); clearHint(); setArm(0); drawWires(); updateSteps();
+    $('powerKnob').setAttribute('x', 358); $('powerKnob').setAttribute('fill', '#1F2A44'); $('powerTxt').textContent = 'OFF';
+    $('pcaLed').setAttribute('fill', '#2A3A30'); showIcon(ICON.off);
+    $('codeA').classList.add('off'); $('codeB').classList.add('off');
+    $('btnA').setAttribute('fill', '#9AA3B5'); $('btnB').setAttribute('fill', '#9AA3B5');
+    msg('Toca un pin del puerto IIC de la Motor:bit y después toca su pareja en el PCA9685. ¡También puedes arrastrar!');
+  }
+  $('resetBtn').addEventListener('click', reset);
+  reset();
+})();
+</script>
+
+</body>
+</html>

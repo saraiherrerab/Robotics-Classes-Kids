@@ -1,0 +1,383 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Juegos de Ángulos</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap">
+<style>
+/* Layout: tablero de juego con tres pestañas grandes, una actividad a la vez, pensado para proyectar */
+:root {
+  --bg: #FFF8EC; --card: #FFFDF8; --ink: #1F2A44; --soft: #4A5670;
+  --blue: #3A86FF; --blue-d: #1D5FD1; --orange: #FF8A3D; --orange-d: #C2410C;
+  --green: #3BB273; --green-d: #1F7A4D; --yellow: #FFD23F; --grid: #E8DCC8;
+  --display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  --body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; margin: 0; padding-inline: 16px; padding-block: 20px 48px; }
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5vw, 48px); margin: 0; line-height: 1.05; text-wrap: balance; }
+.stars { font-family: var(--display); font-size: 24px; font-weight: 600; background: var(--yellow); padding: 8px 18px; border-radius: 999px; border: 3px solid var(--ink); }
+nav { display: flex; flex-wrap: wrap; gap: 10px; }
+nav button { font-family: var(--display); font-size: 20px; font-weight: 600; padding: 12px 20px; border-radius: 18px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+nav button[aria-selected="true"] { background: var(--ink); color: var(--bg); }
+.panel { background: var(--card); border: 4px solid var(--ink); border-radius: 28px; padding: clamp(16px, 3vw, 32px); display: flex; flex-direction: column; gap: 18px; box-shadow: 8px 8px 0 var(--ink); }
+.panel h2 { font-family: var(--display); font-size: clamp(26px, 4vw, 36px); margin: 0; font-weight: 600; }
+.panel p.hint { margin: 0; font-size: 20px; color: var(--soft); max-width: 60ch; }
+.row { display: flex; flex-wrap: wrap; gap: 24px; align-items: center; }
+.row > * { min-width: 0; }
+.stage { flex: 1 1 380px; max-width: 560px; }
+.stage svg, .stage canvas { width: 100%; height: auto; display: block; background: var(--bg); border-radius: 20px; border: 3px solid var(--grid); }
+.side { flex: 1 1 260px; display: flex; flex-direction: column; gap: 14px; }
+.big { font-family: var(--display); font-weight: 700; font-size: clamp(40px, 7vw, 64px); line-height: 1; margin: 0; }
+.deg { font-size: 22px; font-weight: 800; color: var(--soft); margin: 0; }
+input[type=range] { width: 100%; height: 40px; accent-color: var(--orange); }
+.btn { font-family: var(--display); font-size: 22px; font-weight: 600; padding: 14px 20px; border-radius: 18px; border: 3px solid var(--ink); cursor: pointer; color: var(--ink); background: var(--card); box-shadow: 4px 4px 0 var(--ink); transition: transform .1s; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.b-green { background: #DDF4E7; } .b-orange { background: #FFE7D6; } .b-blue { background: #DCE9FF; } .b-yellow { background: var(--yellow); }
+.choices { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 14px; }
+.choices .btn { font-size: 28px; padding: 20px 12px; }
+.feedback { font-family: var(--display); font-size: clamp(26px, 4vw, 34px); font-weight: 600; min-height: 1.3em; margin: 0; }
+.ok { color: var(--green-d); } .no { color: var(--orange-d); }
+.dots { display: flex; gap: 10px; }
+.dots span { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--ink); background: var(--card); }
+.dots span.done-ok { background: var(--green); } .dots span.done-no { background: var(--orange); }
+.pad { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.pad .btn { font-size: 20px; padding: 14px 8px; }
+.pad .wide { grid-column: span 3; }
+.challenges { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-family: var(--body); font-weight: 800; font-size: 17px; padding: 8px 14px; border-radius: 999px; border: 3px solid var(--ink); background: var(--card); cursor: pointer; color: var(--ink); }
+.chip[aria-pressed="true"] { background: var(--yellow); }
+.status { font-size: 20px; font-weight: 800; margin: 0; }
+button:focus-visible, input:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>¡Juguemos con los ángulos!</h1>
+    <div class="stars" aria-live="polite">⭐ <span id="starCount">0</span> estrellas</div>
+  </header>
+
+  <nav role="tablist" aria-label="Actividades">
+    <button role="tab" id="tab1" aria-selected="true" aria-controls="p1">1. Abre el ángulo</button>
+    <button role="tab" id="tab2" aria-selected="false" aria-controls="p2">2. ¿Qué ángulo es?</button>
+    <button role="tab" id="tab3" aria-selected="false" aria-controls="p3">3. Maneja el robot</button>
+  </nav>
+
+  <!-- Actividad 1 -->
+  <section class="panel" id="p1" role="tabpanel" aria-labelledby="tab1">
+    <h2>Abre y cierra el ángulo</h2>
+    <p class="hint">Mueve la barra como la boca de un cocodrilo. ¿Cuándo es agudo, recto u obtuso?</p>
+    <div class="row">
+      <div class="stage">
+        <svg id="openSvg" viewBox="0 0 420 300" aria-label="Ángulo que se abre y se cierra">
+          <path id="openFill" fill="#FFD23F" opacity="0.5"/>
+          <line x1="70" y1="250" x2="390" y2="250" stroke="#1F2A44" stroke-width="12" stroke-linecap="round"/>
+          <line id="openRay" x1="70" y1="250" stroke="#3A86FF" stroke-width="12" stroke-linecap="round"/>
+          <path id="openMark" fill="none" stroke-width="6"/>
+          <circle cx="70" cy="250" r="14" fill="#FF8A3D" stroke="#1F2A44" stroke-width="4"/>
+        </svg>
+      </div>
+      <div class="side">
+        <p class="big" id="openName">Agudo</p>
+        <p class="deg" id="openDesc">Está cerradito, como un pico.</p>
+        <label for="openRange" class="deg">Abre o cierra:</label>
+        <input type="range" id="openRange" min="10" max="170" value="45">
+        <div class="row" style="gap:10px">
+          <button class="btn b-orange" data-set="40">Agudo</button>
+          <button class="btn b-green" data-set="90">Recto</button>
+          <button class="btn b-blue" data-set="140">Obtuso</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Actividad 2 -->
+  <section class="panel" id="p2" role="tabpanel" aria-labelledby="tab2" hidden>
+    <h2>¿Qué ángulo es?</h2>
+    <p class="hint">Mira el ángulo y toca el nombre correcto. ¡Son 6 rondas!</p>
+    <div class="row">
+      <div class="stage">
+        <svg id="quizSvg" viewBox="0 0 420 300" aria-label="Ángulo misterioso">
+          <g id="quizG"></g>
+        </svg>
+      </div>
+      <div class="side">
+        <div class="dots" id="dots"></div>
+        <div class="choices">
+          <button class="btn b-orange" data-ans="agudo">Agudo</button>
+          <button class="btn b-green" data-ans="recto">Recto</button>
+          <button class="btn b-blue" data-ans="obtuso">Obtuso</button>
+        </div>
+        <p class="feedback" id="quizFb" aria-live="polite"></p>
+        <button class="btn b-yellow" id="quizNext" hidden>Siguiente ➜</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Actividad 3 -->
+  <section class="panel" id="p3" role="tabpanel" aria-labelledby="tab3" hidden>
+    <h2>Maneja al robot que dibuja</h2>
+    <p class="hint">Dale órdenes al robot. Cada vez que gira, ¡hace un ángulo recto!</p>
+    <div class="challenges" role="group" aria-label="Retos">
+      <button class="chip" data-ch="sq" aria-pressed="true">Reto: un cuadrado</button>
+      <button class="chip" data-ch="L" aria-pressed="false">Reto: una letra L</button>
+      <button class="chip" data-ch="st" aria-pressed="false">Reto: una escalera</button>
+      <button class="chip" data-ch="free" aria-pressed="false">Dibujo libre</button>
+    </div>
+    <div class="row">
+      <div class="stage">
+        <canvas id="cv" width="480" height="480" aria-label="Papel donde dibuja el robot"></canvas>
+      </div>
+      <div class="side">
+        <p class="status" id="chText"></p>
+        <div class="pad">
+          <button class="btn b-orange" id="left">↺ Girar izquierda</button>
+          <button class="btn b-green" id="fwd">⬆ Avanzar</button>
+          <button class="btn b-orange" id="right">↻ Girar derecha</button>
+          <button class="btn b-blue wide" id="pen">✏️ Lápiz: abajo (dibuja)</button>
+          <button class="btn wide" id="clear">Borrar y empezar</button>
+        </div>
+        <p class="feedback" id="robotFb" aria-live="polite"></p>
+        <p class="deg">Giros: <span id="turns">0</span> · Pasos: <span id="steps">0</span></p>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+(() => {
+  const C = { ink:'#1F2A44', blue:'#3A86FF', orange:'#FF8A3D', green:'#3BB273', yellow:'#FFD23F', bg:'#FFF8EC', grid:'#E8DCC8' };
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let stars = 0;
+  const addStar = (n=1) => { stars += n; document.getElementById('starCount').textContent = stars; };
+  const kind = a => Math.abs(a - 90) <= 4 ? 'recto' : (a < 90 ? 'agudo' : 'obtuso');
+  const COL = { agudo: C.orange, recto: C.green, obtuso: C.blue };
+  const NAME = { agudo:'Agudo', recto:'Recto', obtuso:'Obtuso' };
+  const DESC = { agudo:'Está cerradito, como un pico.', recto:'¡Una esquina perfecta, como una L!', obtuso:'Está muy abierto, como un abanico.' };
+
+  // Pestañas
+  const tabs = [...document.querySelectorAll('[role=tab]')];
+  tabs.forEach(t => t.addEventListener('click', () => {
+    tabs.forEach(o => { o.setAttribute('aria-selected', o === t); document.getElementById(o.getAttribute('aria-controls')).hidden = o !== t; });
+    if (t.id === 'tab3') drawRobot();
+  }));
+
+  // Dibujar un ángulo genérico en SVG
+  function anglePaths(vx, vy, rot, a, len, r) {
+    const rad = d => d * Math.PI / 180;
+    const p = (deg, L) => [vx + L * Math.cos(rad(-(rot + deg))), vy + L * Math.sin(rad(-(rot + deg)))];
+    const [b1x, b1y] = p(0, len), [b2x, b2y] = p(a, len);
+    const [m1x, m1y] = p(0, r), [m2x, m2y] = p(a, r);
+    let mark;
+    if (kind(a) === 'recto') {
+      const s = r * 0.6, [q1x, q1y] = p(0, s), [q2x, q2y] = p(90, s);
+      mark = `M${q1x} ${q1y} L${q1x + q2x - vx} ${q1y + q2y - vy} L${q2x} ${q2y}`;
+    } else mark = `M${m1x} ${m1y} A${r} ${r} 0 0 0 ${m2x} ${m2y}`;
+    const fill = `M${vx} ${vy} L${m1x} ${m1y} A${r} ${r} 0 0 0 ${m2x} ${m2y} Z`;
+    return { b1x, b1y, b2x, b2y, mark, fill };
+  }
+
+  // Actividad 1
+  const range = document.getElementById('openRange');
+  function updateOpen() {
+    let a = +range.value; if (Math.abs(a - 90) <= 4) a = 90;
+    const g = anglePaths(70, 250, 0, a, 280, 70), k = kind(a);
+    const ray = document.getElementById('openRay');
+    ray.setAttribute('x2', g.b2x); ray.setAttribute('y2', g.b2y);
+    document.getElementById('openFill').setAttribute('d', g.fill);
+    const m = document.getElementById('openMark'); m.setAttribute('d', g.mark); m.setAttribute('stroke', COL[k]);
+    const n = document.getElementById('openName'); n.textContent = NAME[k]; n.style.color = { agudo:'#C2410C', recto:'#1F7A4D', obtuso:'#1D5FD1' }[k];
+    document.getElementById('openDesc').textContent = DESC[k];
+  }
+  range.addEventListener('input', updateOpen);
+  document.querySelectorAll('[data-set]').forEach(b => b.addEventListener('click', () => { range.value = b.dataset.set; updateOpen(); }));
+  updateOpen();
+
+  // Actividad 2
+  const ROUNDS = 6; let round = 0, results = [], current = null, answered = false;
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  function makeQuestion() {
+    const types = ['agudo', 'recto', 'obtuso'];
+    const t = types[rnd(0, 2)];
+    const a = t === 'agudo' ? rnd(25, 65) : t === 'recto' ? 90 : rnd(115, 160);
+    const rot = rnd(0, 3) * 15 - 20;
+    return { t, a, rot };
+  }
+  function drawQuiz() {
+    const q = current, vx = 210 - 70 * Math.cos((q.rot + q.a / 2) * Math.PI / 180), vy = 165 + 70 * Math.sin((q.rot + q.a / 2) * Math.PI / 180);
+    const g = anglePaths(vx, vy, q.rot, q.a, 170, 50);
+    document.getElementById('quizG').innerHTML =
+      `<path d="${g.fill}" fill="${C.yellow}" opacity="0.45"/>` +
+      `<line x1="${vx}" y1="${vy}" x2="${g.b1x}" y2="${g.b1y}" stroke="${C.ink}" stroke-width="12" stroke-linecap="round"/>` +
+      `<line x1="${vx}" y1="${vy}" x2="${g.b2x}" y2="${g.b2y}" stroke="${C.ink}" stroke-width="12" stroke-linecap="round"/>` +
+      `<path d="${g.mark}" fill="none" stroke="${C.orange}" stroke-width="6"/>` +
+      `<circle cx="${vx}" cy="${vy}" r="12" fill="${C.orange}" stroke="${C.ink}" stroke-width="4"/>`;
+  }
+  function renderDots() {
+    document.getElementById('dots').innerHTML = Array.from({ length: ROUNDS }, (_, i) =>
+      `<span class="${results[i] === true ? 'done-ok' : results[i] === false ? 'done-no' : ''}"></span>`).join('');
+  }
+  function newRound() {
+    let q; do { q = makeQuestion(); } while (current && q.t === current.t && Math.random() < 0.5);
+    current = q; answered = false;
+    document.getElementById('quizFb').textContent = '';
+    document.getElementById('quizNext').hidden = true;
+    document.querySelectorAll('[data-ans]').forEach(b => b.disabled = false);
+    drawQuiz(); renderDots();
+  }
+  document.querySelectorAll('[data-ans]').forEach(b => b.addEventListener('click', () => {
+    if (answered) return; answered = true;
+    const ok = b.dataset.ans === current.t, fb = document.getElementById('quizFb');
+    results[round] = ok; round++;
+    fb.className = 'feedback ' + (ok ? 'ok' : 'no');
+    fb.textContent = ok ? '¡Muy bien! ⭐ Es ' + current.t + '.' : '¡Casi! Era un ángulo ' + current.t + '.';
+    if (ok) addStar();
+    document.querySelectorAll('[data-ans]').forEach(x => x.disabled = true);
+    renderDots();
+    const next = document.getElementById('quizNext');
+    if (round >= ROUNDS) {
+      const good = results.filter(Boolean).length;
+      fb.textContent += ` Acertaste ${good} de ${ROUNDS}.`;
+      next.textContent = 'Jugar otra vez ↻';
+    } else next.textContent = 'Siguiente ➜';
+    next.hidden = false; next.focus();
+  }));
+  document.getElementById('quizNext').addEventListener('click', () => {
+    if (round >= ROUNDS) { round = 0; results = []; }
+    newRound();
+  });
+  newRound();
+
+  // Actividad 3: robot
+  const cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  const N = 8, S = 60;
+  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // arriba, derecha, abajo, izquierda
+  let bot, segs, penDown, turns, steps, busy = false, challenge = 'sq', won = false;
+  const CH = {
+    sq: { text: 'Dibuja un cuadrado: avanza 2, gira, avanza 2, gira… ¡4 veces!', start: [3, 5] },
+    L:  { text: 'Dibuja una L: avanza 3 hacia arriba, levanta… no: ¡vuelve abajo y gira!', start: [2, 6] },
+    st: { text: 'Dibuja una escalera: avanza, gira derecha, avanza, gira izquierda… ¡repite!', start: [1, 6] },
+    free: { text: 'Dibujo libre: inventa tu propia figura.', start: [3, 4] }
+  };
+  CH.L.text = 'Dibuja una L: avanza 3 pasos, gira a la derecha y avanza 2 pasos.';
+  function reset() {
+    const [x, y] = CH[challenge].start;
+    bot = { x, y, d: 0, px: x, py: y, ang: 0 };
+    segs = []; penDown = true; turns = 0; steps = 0; won = false;
+    updatePen(); updateCounts();
+    document.getElementById('chText').textContent = CH[challenge].text;
+    document.getElementById('robotFb').textContent = '';
+    drawRobot();
+  }
+  function updatePen() {
+    document.getElementById('pen').textContent = penDown ? '✏️ Lápiz: abajo (dibuja)' : '✋ Lápiz: arriba (no dibuja)';
+  }
+  function updateCounts() {
+    document.getElementById('turns').textContent = turns;
+    document.getElementById('steps').textContent = steps;
+  }
+  function drawRobot(px = bot.px, py = bot.py, ang = bot.ang) {
+    ctx.fillStyle = C.bg; ctx.fillRect(0, 0, 480, 480);
+    ctx.strokeStyle = C.grid; ctx.lineWidth = 2;
+    for (let i = 0; i <= N; i++) { ctx.beginPath(); ctx.moveTo(i * S, 0); ctx.lineTo(i * S, 480); ctx.stroke(); ctx.beginPath(); ctx.moveTo(0, i * S); ctx.lineTo(480, i * S); ctx.stroke(); }
+    const cx = v => v * S + S / 2;
+    ctx.strokeStyle = C.orange; ctx.lineWidth = 10; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    segs.forEach(s => { ctx.beginPath(); ctx.moveTo(cx(s[0]), cx(s[1])); ctx.lineTo(cx(s[2]), cx(s[3])); ctx.stroke(); });
+    // robot
+    ctx.save(); ctx.translate(cx(px), cx(py)); ctx.rotate(ang * Math.PI / 180);
+    ctx.fillStyle = C.ink; ctx.fillRect(-24, -10, 8, 22); ctx.fillRect(16, -10, 8, 22);
+    ctx.fillStyle = C.blue; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(-17, -18, 34, 36, 9) : ctx.rect(-17, -18, 34, 36); ctx.fill();
+    ctx.fillStyle = C.yellow; ctx.beginPath(); ctx.arc(-7, -8, 5, 0, 7); ctx.arc(7, -8, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = C.ink; ctx.beginPath(); ctx.moveTo(0, -30); ctx.lineTo(-8, -20); ctx.lineTo(8, -20); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = penDown ? C.orange : '#BBB'; ctx.beginPath(); ctx.arc(0, 6, 6, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function animate(from, to, apply, done) {
+    if (reduce) { apply(1); done(); return; }
+    const t0 = performance.now(), dur = 380;
+    busy = true;
+    const step = now => {
+      const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2;
+      apply(e);
+      if (t < 1) requestAnimationFrame(step); else { busy = false; done(); }
+    };
+    requestAnimationFrame(step);
+  }
+  const fb = (msg, cls = 'ok') => { const f = document.getElementById('robotFb'); f.className = 'feedback ' + cls; f.textContent = msg; };
+  function forward() {
+    if (busy) return;
+    const [dx, dy] = DIRS[bot.d], nx = bot.x + dx, ny = bot.y + dy;
+    if (nx < 0 || ny < 0 || nx >= N || ny >= N) { fb('¡Uy! Ahí se acaba el papel. Gira primero.', 'no'); return; }
+    const ox = bot.x, oy = bot.y;
+    animate(0, 1, e => { bot.px = ox + dx * e; bot.py = oy + dy * e; drawRobot(); }, () => {
+      bot.x = nx; bot.y = ny; bot.px = nx; bot.py = ny;
+      if (penDown) segs.push([ox, oy, nx, ny]);
+      steps++; updateCounts(); drawRobot(); fb(penDown ? '¡Una línea!' : 'Avanzó sin dibujar.'); check();
+    });
+  }
+  function turn(dir) {
+    if (busy) return;
+    const a0 = bot.ang, a1 = a0 + 90 * dir;
+    animate(0, 1, e => { bot.ang = a0 + (a1 - a0) * e; drawRobot(); }, () => {
+      bot.ang = a1; bot.d = (bot.d + dir + 4) % 4; turns++; updateCounts(); drawRobot();
+      fb('¡Giró! Hizo un ángulo recto ⟂'); check();
+    });
+  }
+  function key(a, b) { return a < b ? a + ',' + b : b + ',' + a; }
+  function segSet() { return new Set(segs.map(s => key(s[0] + '_' + s[1], s[2] + '_' + s[3]))); }
+  function check() {
+    if (won || challenge === 'free') return;
+    const set = segSet(), pts = new Map();
+    segs.forEach(s => { [[s[0], s[1]], [s[2], s[3]]].forEach(p => { const k = p.join('_'); pts.set(k, (pts.get(k) || 0) + 1); }); });
+    let ok = false;
+    if (challenge === 'sq') {
+      // algún cuadrado cerrado de lado 1 a 4
+      for (let x = 0; x < N && !ok; x++) for (let y = 0; y < N && !ok; y++) for (let s = 1; s <= 4 && !ok; s++) {
+        if (x + s >= N || y + s >= N) continue;
+        let all = true;
+        for (let i = 0; i < s && all; i++) {
+          all = set.has(key(`${x+i}_${y}`, `${x+i+1}_${y}`)) && set.has(key(`${x+i}_${y+s}`, `${x+i+1}_${y+s}`))
+             && set.has(key(`${x}_${y+i}`, `${x}_${y+i+1}`)) && set.has(key(`${x+s}_${y+i}`, `${x+s}_${y+i+1}`));
+        }
+        ok = all;
+      }
+    } else if (challenge === 'L') {
+      ok = turns >= 1 && segs.length >= 4 && hasCorner();
+    } else if (challenge === 'st') {
+      ok = turns >= 4 && hasCorner() && zig();
+    }
+    if (ok) { won = true; addStar(3); fb('¡Lo lograste! ⭐⭐⭐ Ganaste 3 estrellas', 'ok'); }
+  }
+  function hasCorner() {
+    // un punto donde se juntan una línea horizontal y una vertical
+    const h = new Set(), v = new Set();
+    segs.forEach(s => { const set = s[1] === s[3] ? h : v; set.add(s[0] + '_' + s[1]); set.add(s[2] + '_' + s[3]); });
+    for (const p of h) if (v.has(p)) return true;
+    return false;
+  }
+  function zig() {
+    // escalera: al menos 4 segmentos alternando horizontal y vertical
+    let alt = 1, best = 1;
+    for (let i = 1; i < segs.length; i++) {
+      const a = segs[i - 1][1] === segs[i - 1][3], b = segs[i][1] === segs[i][3];
+      alt = a !== b ? alt + 1 : 1; best = Math.max(best, alt);
+    }
+    return best >= 4;
+  }
+  document.getElementById('fwd').addEventListener('click', forward);
+  document.getElementById('left').addEventListener('click', () => turn(-1));
+  document.getElementById('right').addEventListener('click', () => turn(1));
+  document.getElementById('pen').addEventListener('click', () => { penDown = !penDown; updatePen(); drawRobot(); fb(penDown ? 'Lápiz abajo: ahora dibuja.' : 'Lápiz arriba: no dibuja.'); });
+  document.getElementById('clear').addEventListener('click', () => { if (!busy) reset(); });
+  document.querySelectorAll('[data-ch]').forEach(b => b.addEventListener('click', () => {
+    if (busy) return;
+    document.querySelectorAll('[data-ch]').forEach(o => o.setAttribute('aria-pressed', o === b));
+    challenge = b.dataset.ch; reset();
+  }));
+  reset();
+})();
+</script>
+
+</body></html>

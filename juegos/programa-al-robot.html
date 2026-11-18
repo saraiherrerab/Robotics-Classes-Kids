@@ -1,0 +1,323 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Programa al Robot</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap">
+<style>
+/* Layout: el papel cuadriculado a la izquierda, la fila de órdenes (el programa) a la derecha; en teléfono se apilan */
+:root {
+  --bg: #EEF4FF; --card: #FFFDF8; --paper: #FFFDF6; --ink: #1F2A44; --soft: #4A5670; --grid: #DCE3F0;
+  --blue: #3A86FF; --blue-d: #1D5FD1; --blue-l: #DCE9FF;
+  --orange: #FF8A3D; --orange-d: #C2410C; --orange-l: #FFE3CF;
+  --green: #2E9E62; --green-d: #1F7A4D; --green-l: #D6F2E2;
+  --yellow: #FFD23F;
+  --display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  --body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; margin: 0; padding-inline: 16px; padding-block: 16px 40px; }
+.wrap { max-width: 1080px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5.5vw, 50px); margin: 0; line-height: 1; }
+.pill { font-family: var(--display); font-weight: 600; font-size: 24px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 18px; }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; }
+.levels button { font-family: var(--display); font-weight: 600; font-size: 19px; padding: 10px 16px; border-radius: 16px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+.levels button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.levels button.done::after { content: " ⭐"; }
+.mission { background: var(--card); border: 4px solid var(--ink); border-radius: 24px; padding: 14px 20px; box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 4px; }
+.mission h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(24px, 4vw, 34px); line-height: 1.15; }
+.mission p { margin: 0; font-size: 20px; font-weight: 800; color: var(--soft); max-width: 62ch; }
+.game { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; }
+.board { flex: 1 1 420px; max-width: 560px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+canvas { width: 100%; height: auto; aspect-ratio: 1; max-width: 100%; display: block; background: var(--paper); border: 4px solid var(--ink); border-radius: 24px; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 800; font-size: 17px; color: var(--soft); }
+.legend i { display: inline-block; width: 28px; height: 8px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+.panel { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.box { background: var(--card); border: 4px solid var(--ink); border-radius: 24px; padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+.box h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 24px; }
+.cmds { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.btn { font-family: var(--display); font-weight: 600; font-size: clamp(19px, 3vw, 24px); padding: 12px 10px; border-radius: 18px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 4px 4px 0 var(--ink); transition: transform .08s; line-height: 1.15; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn .ico { display: block; font-size: 1.6em; line-height: 1; }
+.c-F { background: var(--green-l); } .c-R { background: var(--orange-l); } .c-L { background: var(--blue-l); }
+.prog { display: flex; flex-wrap: wrap; gap: 8px; min-height: 64px; padding: 10px; border: 3px dashed var(--grid); border-radius: 16px; align-content: flex-start; }
+.prog .empty { color: var(--soft); font-weight: 800; font-size: 18px; align-self: center; }
+.chip { font-family: var(--display); font-weight: 600; font-size: 20px; border: 3px solid var(--ink); border-radius: 14px; padding: 6px 10px; cursor: pointer; color: var(--ink); display: inline-flex; align-items: center; gap: 6px; }
+.chip small { font-family: var(--body); font-size: 14px; font-weight: 800; color: var(--soft); }
+.chip.now { outline: 4px solid var(--yellow); outline-offset: 2px; transform: scale(1.1); }
+.chip.bad { outline: 4px solid var(--orange-d); outline-offset: 2px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions .btn { flex: 1 1 140px; }
+.b-run { background: var(--green); color: var(--card); font-size: clamp(24px, 4vw, 30px); flex-basis: 100% !important; }
+.b-next { background: var(--yellow); }
+.fb { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.6vw, 28px); line-height: 1.25; min-height: 1.25em; }
+.fb.ok { color: var(--green-d); } .fb.no { color: var(--orange-d); }
+.counter { font-weight: 800; font-size: 19px; margin: 0; }
+.hintbox { margin: 0; font-weight: 800; font-size: 18px; color: var(--blue-d); background: var(--blue-l); border-radius: 14px; padding: 10px 14px; }
+.hintbox[hidden] { display: none; }
+button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Programa al robot</h1>
+    <span class="pill" aria-live="polite">⭐ <span id="stars">0</span></span>
+  </header>
+  <div class="levels" id="levels" role="group" aria-label="Niveles"></div>
+  <div class="mission"><h2 id="mTitle"></h2><p id="mText"></p></div>
+
+  <div class="game">
+    <div class="board">
+      <canvas id="cv" width="520" height="520" aria-label="Papel cuadriculado donde dibuja el robot"></canvas>
+      <div class="legend">
+        <span><i style="background:#C9D3E6"></i>Modelo para copiar</span>
+        <span><i style="background:#FF8A3D"></i>Lo que dibuja el robot</span>
+      </div>
+    </div>
+
+    <div class="panel">
+      <div class="box">
+        <h3>1. Elige las órdenes</h3>
+        <div class="cmds">
+          <button class="btn c-F" data-add="F"><span class="ico">⬆</span>Avanzar</button>
+          <button class="btn c-L" data-add="L"><span class="ico">↺</span>Izquierda 90°</button>
+          <button class="btn c-R" data-add="R"><span class="ico">↻</span>Derecha 90°</button>
+        </div>
+      </div>
+      <div class="box">
+        <h3>2. Mi programa</h3>
+        <div class="prog" id="prog" aria-live="polite"></div>
+        <p class="counter" id="counter"></p>
+        <div class="actions">
+          <button class="btn b-run" id="run">▶ ¡Ejecutar!</button>
+          <button class="btn" id="undo">⌫ Quitar la última</button>
+          <button class="btn" id="clear">Borrar todo</button>
+          <button class="btn" id="hint">💡 Pista</button>
+        </div>
+        <p class="hintbox" id="hintbox" hidden></p>
+        <p class="fb" id="fb" aria-live="polite"></p>
+        <button class="btn b-next" id="next" hidden>Siguiente nivel ➜</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = 6, M = 20, S = 80, SIZE = 520;
+  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]]; // arriba, derecha, abajo, izquierda
+  const LABEL = { F: ['⬆', 'Avanzar'], R: ['↻', 'Derecha'], L: ['↺', 'Izquierda'] };
+  const CHIP = { F: 'c-F', R: 'c-R', L: 'c-L' };
+
+  const LEVELS = [
+    { name: '1. Línea', title: 'Nivel 1: una línea recta', text: 'Haz que el robot dibuje la línea. ¡No necesita girar!', start: [3, 5], sol: 'FFF',
+      hint: 'Usa solo “Avanzar”. Cuenta los cuadritos de la línea.', win: '¡Una línea recta! Sin giros, sin ángulos.' },
+    { name: '2. Esquina', title: 'Nivel 2: una esquina', text: 'Dibuja la L. El robot tiene que girar una vez: ¡eso hace un ángulo recto de 90°!', start: [2, 5], sol: 'FFFRFF',
+      hint: 'Avanza 3, gira a la derecha 90° y avanza 2.', win: '¡Una esquina! El robot giró 90° e hizo un ángulo recto.' },
+    { name: '3. Cuadrado', title: 'Nivel 3: un cuadrado', text: 'Un cuadrado tiene 4 esquinas, y cada esquina mide 90°.', start: [2, 4], sol: 'FFRFFRFFRFF',
+      hint: 'Repite: avanza 2 y gira a la derecha. Necesitas 3 o 4 giros de 90°.', win: '¡Un cuadrado! 4 esquinas de 90°. ¡El robot dio una vuelta completa!' },
+    { name: '4. Cuadrado grande', title: 'Nivel 4: un cuadrado grande, girando a la izquierda', text: 'Ahora los lados son más largos y el robot gira hacia la izquierda.', start: [5, 5], sol: 'FFFLFFFLFFFLFFF',
+      hint: 'Repite: avanza 3 y gira a la izquierda 90°.', win: '¡Cuadrado grande! A la izquierda también son giros de 90°.' },
+    { name: '5. Escalera', title: 'Nivel 5: una escalera', text: 'Gira a la derecha y a la izquierda, siempre 90°.', start: [1, 5], sol: 'FRFLFRFLFRFLF',
+      hint: 'Avanza 1, derecha, avanza 1, izquierda… ¡y repite!', win: '¡Una escalera! Muchos ángulos de 90°, hacia los dos lados.' },
+    { name: '6. Libre', title: 'Nivel 6: dibujo libre', text: '¡Inventa tu propia figura! ¿Puedes hacer un rectángulo o una letra?', start: [3, 3], sol: '',
+      hint: 'Un rectángulo tiene dos lados largos y dos cortos, y 4 esquinas de 90°.', win: '' }
+  ];
+
+  // Canvas con nitidez
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = SIZE * dpr; cv.height = SIZE * dpr; ctx.scale(dpr, dpr);
+  const X = v => M + v * S;
+
+  let lvl = 0, prog = [], done = new Set(), stars = 0, running = false;
+  let bot, segs, marks, target, turns;
+
+  function simulate(code, start) {
+    let x = start[0], y = start[1], d = 0; const out = [];
+    for (const c of code) {
+      if (c === 'F') { const nx = x + DIRS[d][0], ny = y + DIRS[d][1]; out.push(key(x, y, nx, ny)); x = nx; y = ny; }
+      else d = (d + (c === 'R' ? 1 : 3)) % 4;
+    }
+    return out;
+  }
+  function key(a, b, c, d) { const p = a + '_' + b, q = c + '_' + d; return p < q ? p + '|' + q : q + '|' + p; }
+
+  function resetDrawing() {
+    const L = LEVELS[lvl];
+    bot = { x: L.start[0], y: L.start[1], d: 0, px: L.start[0], py: L.start[1], ang: 0 };
+    segs = []; marks = []; turns = 0;
+    draw();
+  }
+  function loadLevel(i) {
+    if (running) return;
+    lvl = i; prog = [];
+    const L = LEVELS[i];
+    target = new Set(simulate(L.sol, L.start));
+    $('mTitle').textContent = L.title; $('mText').textContent = L.text;
+    $('hintbox').hidden = true; $('hintbox').textContent = L.hint;
+    $('next').hidden = true; fb('');
+    renderLevels(); renderProg(); resetDrawing();
+  }
+  function renderLevels() {
+    $('levels').innerHTML = LEVELS.map((L, i) => `<button data-lv="${i}" aria-pressed="${i === lvl}" class="${done.has(i) ? 'done' : ''}">${L.name}</button>`).join('');
+  }
+  function renderProg(now = -1, bad = -1) {
+    const p = $('prog');
+    p.innerHTML = prog.length ? prog.map((c, i) => `<button class="chip ${CHIP[c]}${i === now ? ' now' : ''}${i === bad ? ' bad' : ''}" data-rm="${i}" aria-label="Orden ${i + 1}: ${LABEL[c][1]}. Tocar para quitar"><small>${i + 1}</small>${LABEL[c][0]}</button>`).join('')
+      : '<span class="empty">Toca las órdenes de arriba para armar el programa.</span>';
+    const nt = prog.filter(c => c !== 'F').length;
+    $('counter').textContent = `${prog.length} órdenes · ${nt} ${nt === 1 ? 'giro' : 'giros'} de 90°`;
+  }
+  const fb = (t, cls = '') => { $('fb').textContent = t; $('fb').className = 'fb ' + cls; };
+
+  // ---------- Dibujo ----------
+  function draw() {
+    ctx.fillStyle = '#FFFDF6'; ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.strokeStyle = '#DCE3F0'; ctx.lineWidth = 2;
+    for (let i = 0; i <= N; i++) {
+      ctx.beginPath(); ctx.moveTo(X(i), X(0)); ctx.lineTo(X(i), X(N)); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(X(0), X(i)); ctx.lineTo(X(N), X(i)); ctx.stroke();
+    }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    // modelo
+    ctx.strokeStyle = '#C9D3E6'; ctx.lineWidth = 18;
+    target.forEach(k => { const [a, b] = k.split('|').map(s => s.split('_').map(Number)); ctx.beginPath(); ctx.moveTo(X(a[0]), X(a[1])); ctx.lineTo(X(b[0]), X(b[1])); ctx.stroke(); });
+    // inicio
+    const L = LEVELS[lvl];
+    ctx.fillStyle = '#D6F2E2'; ctx.strokeStyle = '#1F7A4D'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(X(L.start[0]), X(L.start[1]), 30, 0, 7); ctx.fill(); ctx.stroke();
+    // lo dibujado
+    ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = 10;
+    segs.forEach(s => { ctx.beginPath(); ctx.moveTo(X(s[0]), X(s[1])); ctx.lineTo(X(s[2]), X(s[3])); ctx.stroke(); });
+    if (bot.drawing) { ctx.beginPath(); ctx.moveTo(X(bot.fx), X(bot.fy)); ctx.lineTo(X(bot.px), X(bot.py)); ctx.stroke(); }
+    // marcas de 90°
+    marks.forEach(m => {
+      const cx = X(m.x), cy = X(m.y), s = 20;
+      const ax = -DIRS[m.din][0], ay = -DIRS[m.din][1], bx = DIRS[m.dout][0], by = DIRS[m.dout][1];
+      ctx.strokeStyle = '#1F7A4D'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(cx + ax * s, cy + ay * s); ctx.lineTo(cx + (ax + bx) * s, cy + (ay + by) * s); ctx.lineTo(cx + bx * s, cy + by * s); ctx.stroke();
+      const lx = cx + (ax + bx) * 40, ly = cy + (ay + by) * 40;
+      ctx.font = '600 20px Fredoka, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.lineWidth = 6; ctx.strokeStyle = '#FFFDF6'; ctx.strokeText('90°', lx, ly);
+      ctx.fillStyle = '#1F7A4D'; ctx.fillText('90°', lx, ly);
+    });
+    // robot
+    ctx.save(); ctx.translate(X(bot.px), X(bot.py)); ctx.rotate(bot.ang * Math.PI / 180);
+    ctx.fillStyle = '#1F2A44'; ctx.fillRect(-26, -12, 9, 26); ctx.fillRect(17, -12, 9, 26);
+    ctx.fillStyle = '#3A86FF'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-19, -20, 38, 40, 10); else ctx.rect(-19, -20, 38, 40); ctx.fill();
+    ctx.strokeStyle = '#1F2A44'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#FFD23F'; ctx.beginPath(); ctx.arc(-8, -8, 6, 0, 7); ctx.arc(8, -8, 6, 0, 7); ctx.fill();
+    ctx.fillStyle = '#1F2A44'; ctx.beginPath(); ctx.arc(-8, -8, 2.5, 0, 7); ctx.arc(8, -8, 2.5, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(0, -34); ctx.lineTo(-9, -22); ctx.lineTo(9, -22); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = '#FF8A3D'; ctx.beginPath(); ctx.arc(0, 8, 6, 0, 7); ctx.fill();
+    ctx.restore();
+  }
+  function anim(dur, fn) {
+    return new Promise(res => {
+      if (reduce) { fn(1); res(); return; }
+      const t0 = performance.now();
+      const f = now => { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; fn(e); if (t < 1) requestAnimationFrame(f); else res(); };
+      requestAnimationFrame(f);
+    });
+  }
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+  let ac;
+  function beep(type) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+      o.connect(g); g.connect(ac.destination);
+      const seq = { step: [[440, .08]], turn: [[660, .1]], win: [[523, .1], [659, .1], [784, .1], [1046, .2]], bump: [[200, .25]] }[type];
+      let t = n; o.type = type === 'bump' ? 'sawtooth' : 'triangle';
+      seq.forEach(([f, d]) => { o.frequency.setValueAtTime(f, t); t += d; });
+      g.gain.setValueAtTime(.12, n); g.gain.exponentialRampToValueAtTime(.001, t + .05); o.start(n); o.stop(t + .06);
+    } catch (e) {}
+  }
+
+  // ---------- Ejecutar ----------
+  async function run() {
+    if (running) return;
+    if (!prog.length) { fb('Primero arma tu programa con las órdenes.', 'no'); return; }
+    running = true; setDisabled(true); fb('El robot está trabajando solito…'); $('next').hidden = true;
+    resetDrawing(); await wait(250);
+    let lastMove = null;
+    for (let i = 0; i < prog.length; i++) {
+      renderProg(i);
+      const c = prog[i];
+      if (c === 'F') {
+        const nx = bot.x + DIRS[bot.d][0], ny = bot.y + DIRS[bot.d][1];
+        if (nx < 0 || ny < 0 || nx > N || ny > N) {
+          beep('bump'); renderProg(-1, i);
+          await anim(300, e => { const k = Math.sin(e * Math.PI) * .18; bot.px = bot.x + DIRS[bot.d][0] * k; bot.py = bot.y + DIRS[bot.d][1] * k; draw(); });
+          fb(`¡Uy! En la orden ${i + 1} el robot se iba a salir del papel. Revisa tu programa.`, 'no');
+          return finish();
+        }
+        beep('step'); bot.drawing = true; bot.fx = bot.x; bot.fy = bot.y;
+        const ox = bot.x, oy = bot.y;
+        await anim(420, e => { bot.px = ox + (nx - ox) * e; bot.py = oy + (ny - oy) * e; draw(); });
+        bot.drawing = false; segs.push([ox, oy, nx, ny]); bot.x = nx; bot.y = ny; lastMove = bot.d;
+      } else {
+        beep('turn');
+        const dir = c === 'R' ? 1 : -1, a0 = bot.ang, din = bot.d;
+        bot.d = (bot.d + (dir === 1 ? 1 : 3)) % 4; turns++;
+        await anim(380, e => { bot.ang = a0 + 90 * dir * e; draw(); });
+        bot.ang = a0 + 90 * dir;
+        if (lastMove !== null && lastMove === din) marks.push({ x: bot.x, y: bot.y, din, dout: bot.d });
+        draw();
+      }
+      await wait(90);
+    }
+    renderProg();
+    check();
+    finish();
+  }
+  function finish() { running = false; setDisabled(false); }
+  function setDisabled(v) { document.querySelectorAll('[data-add], #undo, #clear, #hint, #levels button').forEach(b => b.disabled = v); $('run').disabled = v; }
+
+  function check() {
+    const L = LEVELS[lvl];
+    if (!L.sol) {
+      fb(segs.length ? `¡Qué lindo dibujo! El robot hizo ${marks.length} ${marks.length === 1 ? 'esquina' : 'esquinas'} de 90°.` : 'El robot solo giró. ¡Agrega “Avanzar” para que dibuje!', 'ok');
+      return;
+    }
+    const drawn = new Set(segs.map(s => key(...s)));
+    const same = drawn.size === target.size && [...target].every(k => drawn.has(k));
+    if (same) {
+      beep('win');
+      if (!done.has(lvl)) { done.add(lvl); stars++; $('stars').textContent = stars; }
+      fb(L.win, 'ok'); renderLevels();
+      $('next').hidden = lvl >= LEVELS.length - 1;
+    } else {
+      const missing = [...target].filter(k => !drawn.has(k)).length, extra = [...drawn].filter(k => !target.has(k)).length;
+      fb(extra ? '¡Casi! El robot dibujó fuera del modelo. Revisa los giros y vuelve a intentar.' : `¡Casi! Faltan ${missing} ${missing === 1 ? 'cuadrito' : 'cuadritos'} por dibujar.`, 'no');
+    }
+  }
+
+  // ---------- Eventos ----------
+  document.querySelectorAll('[data-add]').forEach(b => b.addEventListener('click', () => {
+    if (running) return;
+    if (prog.length >= 24) { fb('¡El programa está lleno! Quita alguna orden.', 'no'); return; }
+    prog.push(b.dataset.add); renderProg(); fb(''); $('next').hidden = true;
+  }));
+  $('prog').addEventListener('click', e => {
+    const c = e.target.closest('[data-rm]'); if (!c || running) return;
+    prog.splice(+c.dataset.rm, 1); renderProg(); fb('');
+  });
+  $('undo').addEventListener('click', () => { if (running) return; prog.pop(); renderProg(); fb(''); });
+  $('clear').addEventListener('click', () => { if (running) return; prog = []; renderProg(); resetDrawing(); fb(''); $('next').hidden = true; });
+  $('hint').addEventListener('click', () => { $('hintbox').hidden = !$('hintbox').hidden; });
+  $('run').addEventListener('click', run);
+  $('next').addEventListener('click', () => loadLevel(Math.min(lvl + 1, LEVELS.length - 1)));
+  $('levels').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) loadLevel(+b.dataset.lv); });
+
+  loadLevel(0);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+
+</body></html>

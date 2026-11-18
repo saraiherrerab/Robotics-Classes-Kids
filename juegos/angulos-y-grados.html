@@ -1,0 +1,366 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Ángulos y Grados</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap">
+<style>
+/* Layout: una sola tarjeta de juego; arriba la misión, al centro el ángulo sobre un transportador, abajo botones grandes */
+:root {
+  --bg: #FFF6E6; --card: #FFFDF8; --ink: #1F2A44; --soft: #4A5670; --line: #E9DCC4;
+  --agudo: #E8702A; --agudo-d: #B4470F; --agudo-l: #FFE3CF;
+  --recto: #2E9E62; --recto-d: #1F7A4D; --recto-l: #D6F2E2;
+  --obtuso: #3A86FF; --obtuso-d: #1D5FD1; --obtuso-l: #DCE9FF;
+  --yellow: #FFD23F; --prot: #FFF1CF;
+  --display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  --body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; margin: 0; padding-inline: 16px; padding-block: 16px 40px; }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(30px, 5.5vw, 50px); margin: 0; line-height: 1; text-wrap: balance; }
+.pill { font-family: var(--display); font-weight: 600; font-size: 24px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 18px; }
+nav { display: flex; flex-wrap: wrap; gap: 10px; }
+nav button { font-family: var(--display); font-weight: 600; font-size: clamp(18px, 3vw, 22px); padding: 12px 20px; border-radius: 18px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+nav button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.card { background: var(--card); border: 4px solid var(--ink); border-radius: 28px; padding: clamp(14px, 3vw, 28px); display: flex; flex-direction: column; gap: 16px; box-shadow: 8px 8px 0 var(--ink); }
+.top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+#mission { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.8vw, 34px); line-height: 1.25; flex: 1 1 320px; min-width: 0; text-wrap: balance; }
+.dots { display: flex; gap: 8px; flex-wrap: wrap; }
+.dots span { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--ink); background: var(--card); }
+.dots span.ok { background: var(--recto); } .dots span.no { background: var(--agudo); } .dots span.now { background: var(--yellow); }
+.tag { display: inline-block; padding: 0 12px; border-radius: 14px; border: 3px solid var(--ink); }
+.t-agudo { background: var(--agudo-l); color: var(--agudo-d); }
+.t-recto { background: var(--recto-l); color: var(--recto-d); }
+.t-obtuso { background: var(--obtuso-l); color: var(--obtuso-d); }
+.numtag { display: inline-block; background: var(--yellow); border: 3px solid var(--ink); border-radius: 14px; padding: 0 12px; }
+.stage { position: relative; background: var(--bg); border: 3px solid var(--line); border-radius: 22px; touch-action: none; }
+.stage svg { display: block; width: 100%; height: auto; }
+.plab { font-family: var(--display); font-weight: 600; font-size: 22px; fill: var(--soft); }
+.plab.p90 { fill: var(--recto-d); font-size: 26px; }
+.numlab { font-family: var(--display); font-weight: 700; font-size: 40px; fill: var(--ink); paint-order: stroke; stroke: var(--card); stroke-width: 8px; }
+.bignum { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; font-family: var(--display); font-weight: 700; font-size: clamp(90px, 20vw, 180px); color: var(--ink); }
+.bignum[hidden] { display: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; align-items: center; }
+.btn { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.8vw, 30px); padding: 14px 24px; border-radius: 20px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 5px 5px 0 var(--ink); transition: transform .08s; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.b-agudo { background: var(--agudo-l); } .b-recto { background: var(--recto-l); } .b-obtuso { background: var(--obtuso-l); }
+.b-go { background: var(--recto); color: var(--card); }
+.b-num { background: var(--yellow); min-width: 140px; font-size: clamp(28px, 5vw, 40px); }
+.b-small { font-size: 20px; padding: 10px 16px; box-shadow: 3px 3px 0 var(--ink); }
+.slider { display: flex; align-items: center; gap: 12px; justify-content: center; flex-wrap: wrap; width: 100%; font-weight: 800; font-size: 20px; }
+.slider input { width: min(460px, 100%); height: 40px; accent-color: var(--obtuso-d); }
+.rules { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; width: 100%; }
+.rule { border: 3px solid var(--ink); border-radius: 18px; padding: 12px 16px; display: flex; flex-direction: column; gap: 2px; opacity: .55; transition: opacity .2s, transform .2s; }
+.rule b { font-family: var(--display); font-size: 26px; font-weight: 600; }
+.rule span { font-weight: 800; font-size: 20px; }
+.rule.on { opacity: 1; transform: scale(1.04); box-shadow: 4px 4px 0 var(--ink); }
+.r-agudo { background: var(--agudo-l); } .r-recto { background: var(--recto-l); } .r-obtuso { background: var(--obtuso-l); }
+.hint { width: 100%; text-align: center; margin: 0; font-weight: 800; font-size: 19px; color: var(--soft); }
+.fb { margin: 0; text-align: center; font-family: var(--display); font-weight: 600; font-size: clamp(24px, 4vw, 34px); min-height: 1.3em; }
+.fb.ok { color: var(--recto-d); } .fb.no { color: var(--agudo-d); }
+#ray { cursor: grab; }
+button:focus-visible, input:focus-visible { outline: 4px solid var(--obtuso); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .btn, .rule { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>Ángulos y grados</h1>
+    <span class="pill" aria-live="polite">⭐ <span id="stars">0</span></span>
+  </header>
+  <nav aria-label="Niveles">
+    <button id="lv1" aria-pressed="true">Nivel 1 · Repaso</button>
+    <button id="lv2" aria-pressed="false">Nivel 2 · Los grados</button>
+  </nav>
+  <main class="card">
+    <div class="top">
+      <p id="mission"></p>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+    </div>
+    <div class="stage" id="stage">
+      <svg id="svg" viewBox="0 0 600 350" aria-label="Un ángulo">
+        <g id="prot"></g>
+        <g id="ang">
+          <path id="fill" fill="#FFD23F" opacity="0.4"/>
+          <line id="base" x1="300" y1="310" stroke="#1F2A44" stroke-width="12" stroke-linecap="round"/>
+          <path id="arc" fill="none" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          <line id="ray" x1="300" y1="310" stroke="#3A86FF" stroke-width="12" stroke-linecap="round"/>
+          <circle cx="300" cy="310" r="14" fill="#FF8A3D" stroke="#1F2A44" stroke-width="4"/>
+          <text id="num" class="numlab" text-anchor="middle" dominant-baseline="middle"></text>
+        </g>
+      </svg>
+      <div class="bignum" id="bignum" hidden></div>
+    </div>
+    <div class="controls" id="controls"></div>
+    <p class="fb" id="fb" aria-live="polite"></p>
+  </main>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const VX = 300, VY = 310, R = 230;
+  const rad = d => d * Math.PI / 180;
+  const P = (d, r) => [VX + r * Math.cos(rad(d)), VY - r * Math.sin(rad(d))];
+  const COL = { agudo: '#E8702A', recto: '#2E9E62', obtuso: '#3A86FF' };
+  const kind = a => a === 90 ? 'recto' : a < 90 ? 'agudo' : 'obtuso';
+  const tag = k => `<span class="tag t-${k}">${k.toUpperCase()}</span>`;
+  const rnd = (a, b) => a + Math.floor(Math.random() * (b - a + 1));
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // Transportador
+  (() => {
+    let s = `<path d="M${VX - R} ${VY} A${R} ${R} 0 0 1 ${VX + R} ${VY} Z" fill="#FFF1CF" stroke="#1F2A44" stroke-width="4"/>`;
+    for (let d = 0; d <= 180; d += 10) {
+      const big = d % 30 === 0, [x1, y1] = P(d, R - (big ? 28 : 14)), [x2, y2] = P(d, R);
+      s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${d === 90 ? '#1F7A4D' : '#1F2A44'}" stroke-width="${big ? 4 : 2}"/>`;
+      if (big) { let [tx, ty] = P(d, R - 52); if (d === 0 || d === 180) ty -= 22; s += `<text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" class="plab${d === 90 ? ' p90' : ''}">${d}</text>`; }
+    }
+    $('prot').innerHTML = s;
+  })();
+
+  let view = { a: 45, rot: 0, prot: false, num: false, show: true };
+  function draw(o = {}) {
+    Object.assign(view, o);
+    const { a, rot, prot, num, show } = view;
+    $('prot').style.display = prot ? '' : 'none';
+    $('ang').style.display = show ? '' : 'none';
+    $('ang').setAttribute('transform', `rotate(${-rot} ${VX} ${VY})`);
+    const [bx, by] = P(0, R), [rx, ry] = P(a, R);
+    $('base').setAttribute('x2', bx); $('base').setAttribute('y2', by);
+    $('ray').setAttribute('x2', rx); $('ray').setAttribute('y2', ry);
+    const fr = R - 70, [f1x, f1y] = P(0, fr), [f2x, f2y] = P(a, fr);
+    $('fill').setAttribute('d', `M${VX} ${VY} L${f1x} ${f1y} A${fr} ${fr} 0 0 0 ${f2x} ${f2y} Z`);
+    const k = kind(Math.round(a)), arc = $('arc');
+    if (k === 'recto') { const s = 46; arc.setAttribute('d', `M${VX + s} ${VY} L${VX + s} ${VY - s} L${VX} ${VY - s}`); }
+    else { const r = 66, [ax, ay] = P(0, r), [cx, cy] = P(a, r); arc.setAttribute('d', `M${ax} ${ay} A${r} ${r} 0 0 0 ${cx} ${cy}`); }
+    arc.setAttribute('stroke', COL[k]);
+    const t = $('num');
+    if (num) { const [tx, ty] = P(a / 2, 122); t.setAttribute('x', tx); t.setAttribute('y', ty); t.setAttribute('transform', `rotate(${rot} ${tx} ${ty})`); t.textContent = `${Math.round(a)}°`; t.style.display = ''; }
+    else t.style.display = 'none';
+  }
+  function tween(from, to, dur, done) {
+    if (reduce) { draw({ a: to }); done && done(); return; }
+    busy = true; const t0 = performance.now();
+    const f = now => { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; draw({ a: from + (to - from) * e }); if (t < 1) requestAnimationFrame(f); else { busy = false; draw({ a: to }); done && done(); } };
+    requestAnimationFrame(f);
+  }
+
+  let ac;
+  function sound(ok) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+      o.connect(g); g.connect(ac.destination);
+      if (ok) { o.type = 'triangle'; [523, 659, 784].forEach((f, i) => o.frequency.setValueAtTime(f, n + i * .1)); g.gain.setValueAtTime(.15, n); g.gain.exponentialRampToValueAtTime(.001, n + .4); o.start(n); o.stop(n + .4); }
+      else { o.type = 'sine'; o.frequency.setValueAtTime(300, n); o.frequency.linearRampToValueAtTime(180, n + .3); g.gain.setValueAtTime(.12, n); g.gain.exponentialRampToValueAtTime(.001, n + .35); o.start(n); o.stop(n + .36); }
+    } catch (e) {}
+  }
+
+  // Estado
+  let level = 1, mode = '', rounds = [], idx = 0, results = [], stars = 0, answered = false, tries = 0, busy = false;
+  const C = $('controls');
+  const fb = (t, cls = '') => { $('fb').textContent = t; $('fb').className = 'fb ' + cls; };
+  const mission = h => $('mission').innerHTML = h;
+  const addStar = () => { stars++; $('stars').textContent = stars; };
+  function renderDots() {
+    $('dots').innerHTML = rounds.map((_, i) => `<span class="${results[i] === true ? 'ok' : results[i] === false ? 'no' : (i === idx && mode !== 'end') ? 'now' : ''}"></span>`).join('');
+  }
+  const randFor = k => k === 'recto' ? 90 : k === 'agudo' ? 5 * rnd(5, 13) : 5 * rnd(23, 32);
+
+  function setLevel(n) {
+    if (busy) return;
+    level = n;
+    $('lv1').setAttribute('aria-pressed', n === 1); $('lv2').setAttribute('aria-pressed', n === 2);
+    $('bignum').hidden = true; fb('');
+    if (n === 1) intro1(); else explore();
+  }
+
+  // ---------- Nivel 1 ----------
+  function intro1() {
+    mode = 'intro1'; rounds = []; renderDots();
+    mission(`Nivel 1: ¡Repaso! ¿Te acuerdas de los ángulos ${tag('agudo')} ${tag('recto')} y ${tag('obtuso')}?`);
+    draw({ a: 90, rot: 0, prot: false, num: false, show: true });
+    C.innerHTML = `<button class="btn b-agudo b-small" data-show="40">Agudo</button>
+      <button class="btn b-recto b-small" data-show="90">Recto</button>
+      <button class="btn b-obtuso b-small" data-show="135">Obtuso</button>
+      <p class="hint">Toca un nombre para verlo. Cuando estés listo:</p>
+      <button class="btn b-go" data-act="start1">¡Empezar el repaso!</button>`;
+  }
+  function start1() {
+    rounds = shuffle(['agudo', 'recto', 'obtuso', 'agudo', 'recto', 'obtuso']).map(k => ({ type: 'tipo', k, a: randFor(k), rot: rnd(0, 15) }));
+    idx = 0; results = []; startRound();
+  }
+
+  // ---------- Nivel 2: explorar ----------
+  function explore() {
+    mode = 'explore'; rounds = []; renderDots();
+    draw({ a: 45, rot: 0, prot: true, num: true, show: true });
+    C.innerHTML = `<div class="slider"><label for="sl">Cierra</label><input type="range" id="sl" min="10" max="170" step="5" value="45"><span>Abre</span></div>
+      <div class="controls" style="width:100%">
+        <button class="btn b-small" data-show="30">30°</button><button class="btn b-small" data-show="60">60°</button>
+        <button class="btn b-small b-recto" data-show="90">90°</button><button class="btn b-small" data-show="120">120°</button><button class="btn b-small" data-show="150">150°</button>
+      </div>
+      <div class="rules">
+        <div class="rule r-agudo" id="ru-agudo"><b>Menos de 90°</b><span>es AGUDO</span></div>
+        <div class="rule r-recto" id="ru-recto"><b>Justo 90°</b><span>es RECTO</span></div>
+        <div class="rule r-obtuso" id="ru-obtuso"><b>Más de 90°</b><span>es OBTUSO</span></div>
+      </div>
+      <p class="hint">Mueve la barra o arrastra la línea azul. El símbolo ° quiere decir <b>grados</b>.</p>
+      <button class="btn b-go" data-act="start2">¡Ya entendí, a jugar!</button>`;
+    exploreText();
+  }
+  function exploreText() {
+    const a = Math.round(view.a), k = kind(a);
+    mission(`Los ángulos se miden en <b>grados</b>. Este mide <span class="numtag">${a}°</span> y es ${tag(k)}`);
+    ['agudo', 'recto', 'obtuso'].forEach(x => { const el = $('ru-' + x); if (el) el.classList.toggle('on', x === k); });
+    if (k === 'recto') fb('¡90 grados! La esquina que hace el robot cuando gira.', 'ok'); else fb('');
+  }
+
+  // ---------- Nivel 2: juego ----------
+  function start2() {
+    const set = [30, 60, 90, 120, 150];
+    const qs = shuffle([...set]).slice(0, 3), ab = shuffle([...set]).slice(0, 3);
+    const cl = shuffle([5 * rnd(3, 16), 90, 5 * rnd(20, 34)]);
+    rounds = [];
+    for (let i = 0; i < 3; i++) {
+      const others = shuffle(set.filter(v => v !== qs[i])).slice(0, 2);
+      rounds.push({ type: 'cuantos', a: qs[i], opts: shuffle([qs[i], ...others]) });
+      rounds.push({ type: 'abre', a: ab[i] });
+      rounds.push({ type: 'clasifica', a: cl[i], k: kind(cl[i]) });
+    }
+    idx = 0; results = []; startRound();
+  }
+
+  // ---------- Rondas ----------
+  function startRound() {
+    const r = rounds[idx]; answered = false; tries = 0; fb(''); $('bignum').hidden = true;
+    mode = r.type; renderDots();
+    if (r.type === 'tipo') {
+      mission(`¿Qué ángulo es? <small style="font-size:.7em;color:var(--soft)">(${idx + 1} de ${rounds.length})</small>`);
+      draw({ a: r.a, rot: r.rot, prot: false, num: false, show: true });
+      C.innerHTML = ['agudo', 'recto', 'obtuso'].map(k => `<button class="btn b-${k}" data-ans="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('');
+    } else if (r.type === 'cuantos') {
+      mission(`¿Cuántos grados mide? Mira los números del medidor.`);
+      draw({ rot: 0, prot: true, num: false, show: true });
+      tween(view.a, r.a, 450);
+      C.innerHTML = r.opts.map(v => `<button class="btn b-num" data-num="${v}">${v}°</button>`).join('');
+    } else if (r.type === 'abre') {
+      const start = r.a >= 90 ? 20 : 160;
+      mission(`Abre el ángulo hasta <span class="numtag">${r.a}°</span>`);
+      draw({ a: start, rot: 0, prot: true, num: true, show: true });
+      C.innerHTML = `<div class="slider"><label for="sl">Cierra</label><input type="range" id="sl" min="10" max="170" step="10" value="${start}"><span>Abre</span></div>
+        <p class="hint">Mueve la barra o arrastra la línea azul.</p>
+        <button class="btn b-go" data-act="listo">¡Listo!</button>`;
+    } else if (r.type === 'clasifica') {
+      mission(`Un ángulo mide <b>${r.a} grados</b>. ¿Qué tipo de ángulo es?`);
+      draw({ a: r.a, rot: 0, prot: false, num: false, show: false });
+      $('bignum').textContent = `${r.a}°`; $('bignum').hidden = false;
+      C.innerHTML = ['agudo', 'recto', 'obtuso'].map(k => `<button class="btn b-${k}" data-ans="${k}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('') +
+        `<p class="hint">Pista: ¿es menos de 90, justo 90 o más de 90?</p>`;
+    }
+  }
+  function lockButtons() { C.querySelectorAll('button, input').forEach(b => b.disabled = true); }
+  function showNext() {
+    const last = idx >= rounds.length - 1;
+    const b = document.createElement('button');
+    b.className = 'btn b-go'; b.dataset.act = 'next'; b.textContent = last ? 'Ver resultado ⭐' : 'Siguiente ➜';
+    C.appendChild(b); b.focus();
+  }
+  function result(ok, msg) {
+    answered = true; results[idx] = ok; if (ok) addStar();
+    fb(msg, ok ? 'ok' : 'no'); sound(ok); renderDots(); lockButtons(); showNext();
+  }
+  const why = (a, k) => k === 'recto' ? '90 grados es el ángulo recto.' : k === 'agudo' ? `${a} es menos que 90: es agudo.` : `${a} es más que 90: es obtuso.`;
+
+  function answerTipo(k) {
+    const r = rounds[idx];
+    if (r.type === 'tipo') result(k === r.k, k === r.k ? `¡Muy bien! Es un ángulo ${r.k}.` : `¡Casi! Era un ángulo ${r.k}.`);
+    else {
+      const ok = k === r.k;
+      $('bignum').hidden = true;
+      draw({ show: true, prot: true, num: true });
+      result(ok, (ok ? '¡Sí! ' : '¡Casi! ') + why(r.a, r.k));
+    }
+  }
+  function answerNum(v) {
+    const r = rounds[idx], ok = v === r.a;
+    draw({ num: true });
+    result(ok, ok ? `¡Sí! Mide ${r.a} grados.` : `¡Casi! Mira el número: mide ${r.a} grados.`);
+  }
+  function listo() {
+    const r = rounds[idx], a = Math.round(view.a);
+    if (a === r.a) { result(true, `¡Perfecto! ${r.a} grados: es ${kind(r.a)}.`); return; }
+    tries++; sound(false);
+    if (tries >= 3) {
+      answered = true; results[idx] = false; renderDots(); lockButtons();
+      fb(`Mira, así se ven ${r.a} grados.`, 'no');
+      tween(view.a, r.a, 600, showNext);
+      return;
+    }
+    fb(a < r.a ? 'Te falta abrirlo un poco más.' : 'Ciérralo un poco.', 'no');
+  }
+  function finish() {
+    mode = 'end'; renderDots(); $('bignum').hidden = true;
+    const good = results.filter(Boolean).length;
+    fb(`Acertaste ${good} de ${rounds.length}. ${good >= rounds.length - 1 ? '¡Eres un experto en ángulos!' : '¡Muy buen trabajo!'}`, 'ok');
+    sound(true);
+    if (level === 1) {
+      mission(`¡Terminaste el repaso! Ahora vamos a ponerle <b>números</b> a los ángulos.`);
+      C.innerHTML = `<button class="btn b-go" data-act="go2">Ir al nivel 2 ➜</button><button class="btn" data-act="start1">Repetir el repaso</button>`;
+    } else {
+      mission(`¡Terminaste el nivel 2! Ya sabes que el ángulo recto mide <span class="numtag">90°</span>`);
+      C.innerHTML = `<button class="btn b-go" data-act="start2">Jugar otra vez</button><button class="btn" data-act="explore">Volver a explorar</button>`;
+    }
+  }
+
+  // ---------- Eventos ----------
+  C.addEventListener('click', e => {
+    const b = e.target.closest('button'); if (!b || b.disabled || busy) return;
+    if (b.dataset.show) {
+      const to = +b.dataset.show;
+      tween(view.a, to, 400, () => { const s = $('sl'); if (s) s.value = to; if (mode === 'explore') exploreText(); });
+      return;
+    }
+    if (b.dataset.ans && !answered) return answerTipo(b.dataset.ans);
+    if (b.dataset.num && !answered) return answerNum(+b.dataset.num);
+    const act = b.dataset.act;
+    if (act === 'start1') start1();
+    else if (act === 'start2') start2();
+    else if (act === 'listo' && !answered) listo();
+    else if (act === 'next') { if (idx >= rounds.length - 1) finish(); else { idx++; startRound(); } }
+    else if (act === 'go2') setLevel(2);
+    else if (act === 'explore') explore();
+  });
+  C.addEventListener('input', e => {
+    if (e.target.id !== 'sl' || busy) return;
+    draw({ a: +e.target.value });
+    if (mode === 'explore') exploreText(); else fb('');
+  });
+  const svg = $('svg');
+  const canDrag = () => !busy && (mode === 'explore' || (mode === 'abre' && !answered));
+  function dragTo(ev) {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    const step = mode === 'abre' ? 10 : 5;
+    let a = Math.atan2(VY - p.y, p.x - VX) * 180 / Math.PI;
+    if (a < -90) a = 180; if (a < 0) a = 0;
+    a = Math.max(10, Math.min(170, Math.round(a / step) * step));
+    draw({ a }); const s = $('sl'); if (s) s.value = a;
+    if (mode === 'explore') exploreText(); else fb('');
+  }
+  let dragging = false;
+  svg.addEventListener('pointerdown', ev => { if (!canDrag()) return; dragging = true; svg.setPointerCapture(ev.pointerId); dragTo(ev); });
+  svg.addEventListener('pointermove', ev => { if (dragging && canDrag()) dragTo(ev); });
+  svg.addEventListener('pointerup', () => dragging = false);
+  svg.addEventListener('pointercancel', () => dragging = false);
+  $('lv1').addEventListener('click', () => setLevel(1));
+  $('lv2').addEventListener('click', () => setLevel(2));
+
+  setLevel(1);
+})();
+</script>
+
+</body></html>

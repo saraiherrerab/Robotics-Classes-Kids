@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Programa la micro:bit</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap">
+<style>
+/* Layout: a la izquierda el papel del robot y la micro:bit con sus botones; a la derecha los bloques y el programa, como en MakeCode */
+:root {
+  --bg: #F1F5EC; --card: #FFFDF8; --paper: #FFFDF6; --ink: #1F2A44; --soft: #4A5670; --grid: #DCE3F0;
+  --ev: #B5338A; --pen: #7A4CC2; --mot: #C2541A; --loop: #1F8A4C; --sens: #1B7F95; --show: #2D63C8;
+  --yellow: #FFD23F; --ok: #1F7A4D; --no: #B4470F;
+  --mb: #1C2230; --led: #FF3B30;
+  --display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  --body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; margin: 0; padding-inline: 16px; padding-block: 16px 40px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 46px); margin: 0; line-height: 1; }
+.pill { font-family: var(--display); font-weight: 600; font-size: 24px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 18px; }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; }
+.levels button { font-family: var(--display); font-weight: 600; font-size: 18px; padding: 9px 14px; border-radius: 14px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+.levels button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.levels button.done::after { content: " ⭐"; }
+.mission { background: var(--card); border: 4px solid var(--ink); border-radius: 22px; padding: 12px 18px; box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 4px; }
+.mission h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.6vw, 30px); line-height: 1.15; }
+.mission p { margin: 0; font-size: 19px; font-weight: 800; color: var(--soft); max-width: 70ch; }
+.game { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.left { flex: 1 1 420px; max-width: 540px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.right { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+canvas { width: 100%; height: auto; aspect-ratio: 1; max-width: 100%; display: block; background: var(--paper); border: 4px solid var(--ink); border-radius: 22px; }
+.hw { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.microbit { position: relative; background: var(--mb); border-radius: 22px; padding: 16px 14px 26px; display: flex; align-items: center; gap: 12px; border: 3px solid #000; }
+.microbit .logo { position: absolute; bottom: 5px; left: 0; right: 0; text-align: center; color: #C9D1E0; font-weight: 800; font-size: 13px; letter-spacing: 1px; }
+.mbtn { width: 56px; height: 56px; border-radius: 50%; border: 4px solid #5B6478; background: #2B3242; color: #FFFFFF; font-family: var(--display); font-weight: 700; font-size: 26px; cursor: pointer; box-shadow: inset 0 -5px 0 #0E121A; }
+.mbtn.a { border-color: var(--yellow); }
+.mbtn:active { box-shadow: inset 0 2px 0 #0E121A; }
+.mbtn:disabled { opacity: .5; cursor: default; }
+.leds { display: grid; grid-template-columns: repeat(5, 18px); gap: 8px; padding: 6px; }
+.leds span { width: 18px; height: 18px; border-radius: 4px; background: #3A1A1A; }
+.leds span.on { background: var(--led); box-shadow: 0 0 10px #FF6B5E; }
+.gauges { display: flex; flex-direction: column; gap: 8px; flex: 1 1 170px; min-width: 0; }
+.gauge { background: var(--card); border: 3px solid var(--ink); border-radius: 16px; padding: 8px 12px; display: flex; align-items: center; gap: 10px; font-weight: 800; font-size: 17px; }
+.gauge svg { flex: none; }
+.hint { margin: 0; font-weight: 800; font-size: 18px; color: var(--soft); }
+.box { background: var(--card); border: 4px solid var(--ink); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.box h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 23px; }
+.palette { display: flex; flex-wrap: wrap; gap: 8px; }
+.pb { font-family: var(--body); font-weight: 900; font-size: 18px; color: #FFFFFF; border: none; border-radius: 10px; padding: 10px 14px; cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.28); }
+.pb:active { transform: translateY(3px); box-shadow: 0 1px 0 rgba(0,0,0,.28); }
+.pb:disabled { opacity: .45; cursor: default; }
+.c-pen { background: var(--pen); } .c-mot { background: var(--mot); } .c-loop { background: var(--loop); } .c-sens { background: var(--sens); } .c-show { background: var(--show); } .c-ev { background: var(--ev); }
+.prog { display: flex; flex-direction: column; gap: 0; }
+.blk { color: #FFFFFF; font-weight: 900; font-size: 18px; border-radius: 10px; margin-top: 4px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 8px 10px; flex-wrap: wrap; }
+.row .lab { flex: 1 1 auto; min-width: 0; }
+.ev { border-radius: 16px 16px 10px 10px; }
+.ev .row { padding: 12px 12px; cursor: pointer; }
+.body { padding: 2px 0 6px 18px; border-left: 14px solid var(--ev); margin-left: 0; display: flex; flex-direction: column; }
+.blk.sel, .ev.sel .row { outline: 4px dashed var(--yellow); outline-offset: 2px; }
+.loop { background: var(--loop); }
+.loop > .row { cursor: pointer; }
+.slot { margin-left: 16px; background: var(--card); border-radius: 8px 0 0 8px; padding: 2px 0 6px 10px; display: flex; flex-direction: column; min-height: 40px; }
+.loop > .foot { height: 14px; }
+.slot-empty, .main-empty { color: var(--soft); font-weight: 800; font-size: 16px; padding: 8px 4px; }
+.blk.run { box-shadow: 0 0 0 4px var(--yellow), 0 0 18px var(--yellow); }
+.step { display: inline-flex; align-items: center; gap: 4px; background: rgba(255,255,255,.95); color: var(--ink); border-radius: 999px; padding: 2px 4px; }
+.step button { width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--ink); background: #FFFFFF; color: var(--ink); font-weight: 900; font-size: 18px; cursor: pointer; line-height: 1; }
+.step b { min-width: 20px; text-align: center; }
+.del { width: 32px; height: 32px; border-radius: 50%; border: 2px solid rgba(255,255,255,.8); background: rgba(0,0,0,.18); color: #FFFFFF; font-weight: 900; font-size: 16px; cursor: pointer; }
+.iconpick { background: rgba(255,255,255,.95); color: var(--ink); border: 2px solid var(--ink); border-radius: 10px; padding: 2px 10px; font-size: 20px; cursor: pointer; }
+.where { font-weight: 800; font-size: 16px; color: var(--soft); margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { font-family: var(--display); font-weight: 600; font-size: 21px; padding: 10px 16px; border-radius: 16px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 4px 4px 0 var(--ink); flex: 1 1 140px; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.b-run { background: var(--yellow); }
+.b-next { background: var(--ok); color: #FFFFFF; flex: none; }
+.fb { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(21px, 3.4vw, 26px); line-height: 1.25; min-height: 1.25em; }
+.fb.ok { color: var(--ok); } .fb.no { color: var(--no); }
+.hintbox { margin: 0; font-weight: 800; font-size: 17px; color: #1D5FD1; background: #DCE9FF; border-radius: 12px; padding: 10px 12px; }
+.hintbox[hidden], .btn[hidden] { display: none; }
+button:focus-visible { outline: 4px solid #3A86FF; outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .pb, .btn { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Programa la micro:bit</h1>
+    <span class="pill" aria-live="polite">⭐ <span id="stars">0</span></span>
+  </header>
+  <div class="levels" id="levels" role="group" aria-label="Niveles"></div>
+  <div class="mission"><h2 id="mTitle"></h2><p id="mText"></p></div>
+
+  <div class="game">
+    <div class="left">
+      <canvas id="cv" width="520" height="520" aria-label="Papel donde dibuja el robot"></canvas>
+      <div class="hw">
+        <div class="microbit" aria-label="micro:bit">
+          <button class="mbtn a" id="btnA" aria-label="Botón A: ejecutar el programa">A</button>
+          <div class="leds" id="leds" aria-hidden="true"></div>
+          <button class="mbtn" id="btnB" aria-label="Botón B: volver a empezar el dibujo">B</button>
+          <span class="logo">micro:bit</span>
+        </div>
+        <div class="gauges">
+          <div class="gauge">
+            <svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true">
+              <path d="M4 36 A28 28 0 0 1 60 36 Z" fill="#EFE7FA" stroke="#1F2A44" stroke-width="2.5"/>
+              <line x1="32" y1="36" x2="32" y2="10" stroke="#1F2A44" stroke-width="1.5" stroke-dasharray="3 3"/>
+              <line id="needle" x1="32" y1="36" x2="32" y2="12" stroke="#7A4CC2" stroke-width="5" stroke-linecap="round"/>
+              <circle cx="32" cy="36" r="4.5" fill="#1F2A44"/>
+            </svg>
+            <span>Servo: <b id="servoTxt">90°</b><br><span id="penTxt" style="font-weight:800;color:#4A5670">lápiz arriba</span></span>
+          </div>
+          <div class="gauge">
+            <svg width="64" height="40" viewBox="0 0 64 40" aria-hidden="true">
+              <rect x="6" y="10" width="52" height="24" rx="5" fill="#D3EEF3" stroke="#1F2A44" stroke-width="2.5"/>
+              <circle cx="21" cy="22" r="8" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/><circle cx="43" cy="22" r="8" fill="#FFFFFF" stroke="#1F2A44" stroke-width="2.5"/>
+            </svg>
+            <span>Ultrasónico:<br><b id="sonar">nada cerca</b></span>
+          </div>
+        </div>
+      </div>
+      <p class="hint">Presiona el botón <b>A</b> para que el robot haga tu programa. El botón <b>B</b> borra el dibujo.</p>
+    </div>
+
+    <div class="right">
+      <div class="box">
+        <h3>Bloques</h3>
+        <div class="palette" id="palette"></div>
+        <p class="where" id="where"></p>
+      </div>
+      <div class="box">
+        <h3>Mi programa</h3>
+        <div class="prog" id="prog"></div>
+        <p class="where" id="count"></p>
+        <div class="actions">
+          <button class="btn b-run" id="run">▶ Presionar A</button>
+          <button class="btn" id="clear">Borrar programa</button>
+          <button class="btn" id="hint">💡 Pista</button>
+        </div>
+        <p class="hintbox" id="hintbox" hidden></p>
+        <p class="fb" id="fb" aria-live="polite"></p>
+        <button class="btn b-next" id="next" hidden>Siguiente nivel ➜</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const N = 6, M = 20, S = 80, SIZE = 520;
+  const DIRS = [[0, -1], [1, 0], [0, 1], [-1, 0]];
+
+  const PAL = {
+    down: { cls: 'c-pen', txt: 'lápiz abajo ✏️ (servo 0°)' },
+    up:   { cls: 'c-pen', txt: 'lápiz arriba (servo 90°)' },
+    fwd:  { cls: 'c-mot', txt: 'avanzar ⬆' },
+    R:    { cls: 'c-mot', txt: 'girar derecha ↻ 90°' },
+    L:    { cls: 'c-mot', txt: 'girar izquierda ↺ 90°' },
+    rep:  { cls: 'c-loop', txt: 'repetir' },
+    wall: { cls: 'c-sens', txt: 'avanzar hasta ver una pared 🔊' },
+    icon: { cls: 'c-show', txt: 'mostrar ícono' }
+  };
+  const ICONS = {
+    heart: '0101011111111110111000100', happy: '0000001010000001000101110', star: '0010011111011100101010001',
+    sad: '0000001010000000111010001', up: '0010001110101010010000100', check: '0000000001000101010001000'
+  };
+  const ICON_EMOJI = { heart: '❤', happy: '😊', star: '★' };
+  const ICON_ORDER = ['heart', 'happy', 'star'];
+
+  let uid = 1;
+  const B = (t, extra = {}) => ({ id: uid++, t, ...extra });
+  const F = n => B('fwd', { n }), R = () => B('R'), L = () => B('L'), D = () => B('down'), U = () => B('up'), REP = (n, body) => B('rep', { n, body });
+
+  const LEVELS = [
+    { name: '1. Línea', title: 'Nivel 1: baja el lápiz y avanza', text: 'El lápiz empieza ARRIBA (servo en 90°). Bájalo con el servo y avanza para dibujar la línea.',
+      start: [3, 6], sol: () => [D(), F(3)], pal: ['down', 'up', 'fwd', 'R', 'L', 'icon'],
+      hint: 'Primero “lápiz abajo”, después “avanzar” con el número 3.', win: '¡Línea! El servo bajó el lápiz a 0° y los motores avanzaron.' },
+    { name: '2. Raya-raya', title: 'Nivel 2: una línea con espacios', text: 'Sube y baja el lápiz con el servo para hacer una línea cortada.',
+      start: [3, 6], sol: () => [D(), F(1), U(), F(1), D(), F(1), U(), F(1), D(), F(1)], pal: ['down', 'up', 'fwd', 'R', 'L', 'rep', 'icon'],
+      hint: 'Lápiz abajo, avanzar 1, lápiz arriba, avanzar 1… ¡y otra vez! Si quieres, usa “repetir”.', win: '¡Raya-raya! El servo giró entre 0° y 90° muchas veces.' },
+    { name: '3. Cuadrado', title: 'Nivel 3: un cuadrado con “repetir”', text: 'Usa el bloque “repetir”. ¡Hazlo con 4 bloques o menos!', limit: 4,
+      start: [2, 5], sol: () => [D(), REP(4, [F(2), R()])], pal: ['down', 'up', 'fwd', 'R', 'L', 'rep', 'icon'],
+      hint: 'Lápiz abajo. Después “repetir 4 veces” y adentro: avanzar 2 y girar a la derecha 90°.', win: '¡Cuadrado! Repetiste 4 veces: 4 giros de 90°.' },
+    { name: '4. Escalera', title: 'Nivel 4: una escalera', text: 'Gira a la derecha y a la izquierda. ¿Puedes usar “repetir”?',
+      start: [1, 6], sol: () => [D(), REP(3, [F(1), R(), F(1), L()])], pal: ['down', 'up', 'fwd', 'R', 'L', 'rep', 'icon'],
+      hint: 'Repetir 3 veces: avanzar 1, girar derecha, avanzar 1, girar izquierda.', win: '¡Escalera! Muchos ángulos de 90° hacia los dos lados.' },
+    { name: '5. ¡Pared!', title: 'Nivel 5: no choques con la pared', text: 'La pared cambia de lugar cada vez que presionas A. Usa el sensor ultrasónico para saber cuándo parar.', wall: true,
+      start: [3, 6], sol: null, pal: ['down', 'up', 'fwd', 'R', 'L', 'rep', 'wall', 'icon'],
+      hint: 'Lápiz abajo y “avanzar hasta ver una pared”. ¡Prueba varias veces!', win: '¡Muy bien! El ultrasónico vio la pared y el robot paró a tiempo.' },
+    { name: '6. Libre', title: 'Nivel 6: tu propio dibujo', text: 'Usa todos los bloques. ¿Puedes hacer una casita, una letra o un cuadrado grande? Al final, ¡muestra un ícono!', free: true,
+      start: [3, 3], sol: null, pal: ['down', 'up', 'fwd', 'R', 'L', 'rep', 'icon'],
+      hint: 'Para un cuadrado grande: repetir 4 veces avanzar 3 y girar 90°.', win: '' }
+  ];
+
+  // ---------- Estado ----------
+  let lvl = 0, prog = [], target = 'main', done = new Set(), stars = 0, running = false;
+  let bot, segs, targetSegs, wallY = null, sonarTxt = '';
+
+  const key = (a, b, c, d) => { const p = a + '_' + b, q = c + '_' + d; return p < q ? p + '|' + q : q + '|' + p; };
+  function simulate(list, start) {
+    let x = start[0], y = start[1], d = 0, pen = false; const out = new Set();
+    const go = l => l.forEach(b => {
+      if (b.t === 'down') pen = true; else if (b.t === 'up') pen = false;
+      else if (b.t === 'fwd') for (let i = 0; i < b.n; i++) { const nx = x + DIRS[d][0], ny = y + DIRS[d][1]; if (pen) out.add(key(x, y, nx, ny)); x = nx; y = ny; }
+      else if (b.t === 'R') d = (d + 1) % 4; else if (b.t === 'L') d = (d + 3) % 4;
+      else if (b.t === 'rep') for (let k = 0; k < b.n; k++) go(b.body);
+    });
+    go(list); return out;
+  }
+  function wallTarget(start, wy) { const s = new Set(); for (let y = start[1]; y > wy + 1; y--) s.add(key(start[0], y, start[0], y - 1)); return s; }
+  const count = l => l.reduce((n, b) => n + 1 + (b.t === 'rep' ? count(b.body) : 0), 0);
+  function find(id, list = prog) {
+    for (let i = 0; i < list.length; i++) {
+      const b = list[i]; if (b.id === id) return { b, list, i };
+      if (b.t === 'rep') { const r = find(id, b.body); if (r) return r; }
+    }
+    return null;
+  }
+
+  // ---------- Canvas ----------
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = SIZE * dpr; cv.height = SIZE * dpr; ctx.scale(dpr, dpr);
+  const X = v => M + v * S;
+  function draw() {
+    ctx.fillStyle = '#FFFDF6'; ctx.fillRect(0, 0, SIZE, SIZE);
+    ctx.strokeStyle = '#DCE3F0'; ctx.lineWidth = 2;
+    for (let i = 0; i <= N; i++) { ctx.beginPath(); ctx.moveTo(X(i), X(0)); ctx.lineTo(X(i), X(N)); ctx.stroke(); ctx.beginPath(); ctx.moveTo(X(0), X(i)); ctx.lineTo(X(N), X(i)); ctx.stroke(); }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#C9D3E6'; ctx.lineWidth = 18;
+    targetSegs.forEach(k => { const [a, b] = k.split('|').map(s => s.split('_').map(Number)); ctx.beginPath(); ctx.moveTo(X(a[0]), X(a[1])); ctx.lineTo(X(b[0]), X(b[1])); ctx.stroke(); });
+    if (wallY !== null) {
+      const y = X(wallY);
+      ctx.fillStyle = '#B8573A'; ctx.fillRect(X(0) - 10, y - 18, X(N) - X(0) + 20, 36);
+      ctx.strokeStyle = '#7A3420'; ctx.lineWidth = 3;
+      for (let r = 0; r < 2; r++) for (let c = 0; c < 9; c++) { const w = 56, xo = X(0) - 10 + c * w + (r ? w / 2 : 0); ctx.strokeRect(Math.min(xo, X(N) + 10), y - 18 + r * 18, w, 18); }
+      ctx.strokeStyle = '#1F2A44'; ctx.lineWidth = 3; ctx.strokeRect(X(0) - 10, y - 18, X(N) - X(0) + 20, 36);
+    }
+    const L = LEVELS[lvl];
+    ctx.fillStyle = '#D6F2E2'; ctx.strokeStyle = '#1F7A4D'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(X(L.start[0]), X(L.start[1]), 28, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.strokeStyle = '#FF8A3D'; ctx.lineWidth = 10;
+    segs.forEach(s => { ctx.beginPath(); ctx.moveTo(X(s[0]), X(s[1])); ctx.lineTo(X(s[2]), X(s[3])); ctx.stroke(); });
+    if (bot.drawing) { ctx.beginPath(); ctx.moveTo(X(bot.fx), X(bot.fy)); ctx.lineTo(X(bot.px), X(bot.py)); ctx.stroke(); }
+    // robot
+    ctx.save(); ctx.translate(X(bot.px), X(bot.py)); ctx.rotate(bot.ang * Math.PI / 180);
+    ctx.fillStyle = '#1F2A44'; ctx.fillRect(-26, -12, 9, 26); ctx.fillRect(17, -12, 9, 26);
+    ctx.fillStyle = '#3A86FF'; ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(-19, -20, 38, 40, 10); else ctx.rect(-19, -20, 38, 40); ctx.fill();
+    ctx.strokeStyle = '#1F2A44'; ctx.lineWidth = 3; ctx.stroke();
+    ctx.fillStyle = '#FFFFFF'; ctx.beginPath(); ctx.arc(-8, -11, 6, 0, 7); ctx.arc(8, -11, 6, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = '#1F2A44'; ctx.beginPath(); ctx.moveTo(0, -36); ctx.lineTo(-8, -24); ctx.lineTo(8, -24); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = bot.pen ? '#FF8A3D' : '#C3C9D4'; ctx.strokeStyle = '#1F2A44'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.arc(0, 7, bot.pen ? 7 : 5, 0, 7); ctx.fill(); ctx.stroke();
+    ctx.restore();
+  }
+  function anim(dur, fn) {
+    return new Promise(res => {
+      if (reduce) { fn(1); res(); return; }
+      const t0 = performance.now();
+      const f = now => { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; fn(e); if (t < 1) requestAnimationFrame(f); else res(); };
+      requestAnimationFrame(f);
+    });
+  }
+  const wait = ms => new Promise(r => setTimeout(r, reduce ? 0 : ms));
+
+  // ---------- micro:bit ----------
+  const leds = $('leds');
+  leds.innerHTML = Array.from({ length: 25 }, () => '<span></span>').join('');
+  function showIcon(pat) { [...leds.children].forEach((s, i) => s.classList.toggle('on', pat[i] === '1')); }
+  function rot(pat, times) { let p = pat; for (let t = 0; t < times; t++) { let q = ''; for (let r = 0; r < 5; r++) for (let c = 0; c < 5; c++) q += p[(4 - c) * 5 + r]; p = q; } return p; }
+  const arrowFor = d => rot(ICONS.up, d);
+  function setServo(a) {
+    const r = a * Math.PI / 180, x = 32 + 24 * Math.cos(r), y = 36 - 24 * Math.sin(r);
+    $('needle').setAttribute('x2', x); $('needle').setAttribute('y2', y);
+  }
+  function servoLabel() { $('servoTxt').textContent = bot.servo + '°'; $('penTxt').textContent = bot.pen ? 'lápiz abajo' : 'lápiz arriba'; }
+  function updateSonar() {
+    let t = 'nada cerca';
+    if (wallY !== null && bot.d === 0 && bot.y > wallY) t = `pared a ${(bot.y - wallY) * 10} cm`;
+    $('sonar').textContent = t;
+  }
+
+  let ac;
+  function beep(type) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+      o.connect(g); g.connect(ac.destination);
+      const seq = { step: [[440, .07]], turn: [[620, .09]], servo: [[300, .05], [380, .05]], win: [[523, .1], [659, .1], [784, .1], [1046, .2]], bump: [[180, .3]], ping: [[1400, .04]] }[type];
+      let t = n; o.type = type === 'bump' ? 'sawtooth' : 'triangle';
+      seq.forEach(([f, d]) => { o.frequency.setValueAtTime(f, t); t += d; });
+      g.gain.setValueAtTime(.1, n); g.gain.exponentialRampToValueAtTime(.001, t + .05); o.start(n); o.stop(t + .06);
+    } catch (e) {}
+  }
+
+  // ---------- Interfaz ----------
+  const fb = (t, cls = '') => { $('fb').textContent = t; $('fb').className = 'fb ' + cls; };
+  function resetDrawing() {
+    const L = LEVELS[lvl];
+    bot = { x: L.start[0], y: L.start[1], d: 0, px: L.start[0], py: L.start[1], ang: 0, pen: false, servo: 90 };
+    segs = []; setServo(90); servoLabel(); updateSonar(); showIcon(ICONS.up); draw();
+  }
+  function loadLevel(i) {
+    if (running) return;
+    lvl = i; prog = []; target = 'main';
+    const L = LEVELS[i];
+    wallY = L.wall ? 1 + Math.floor(Math.random() * 3) : null;
+    targetSegs = L.wall ? wallTarget(L.start, wallY) : L.sol ? simulate(L.sol(), L.start) : new Set();
+    $('mTitle').textContent = L.title; $('mText').textContent = L.text;
+    $('hintbox').hidden = true; $('hintbox').textContent = L.hint; $('next').hidden = true; fb('');
+    $('palette').innerHTML = L.pal.map(t => `<button class="pb ${PAL[t].cls}" data-add="${t}">${t === 'rep' ? 'repetir __ veces' : t === 'fwd' ? 'avanzar ⬆ __' : PAL[t].txt}</button>`).join('');
+    renderLevels(); renderProg(); resetDrawing();
+  }
+  function renderLevels() {
+    $('levels').innerHTML = LEVELS.map((L, i) => `<button data-lv="${i}" aria-pressed="${i === lvl}" class="${done.has(i) ? 'done' : ''}">${L.name}</button>`).join('');
+  }
+  const step = b => `<span class="step"><button data-dec="${b.id}" aria-label="Menos">−</button><b>${b.n}</b><button data-inc="${b.id}" aria-label="Más">+</button></span>`;
+  const del = b => `<button class="del" data-del="${b.id}" aria-label="Quitar bloque">✕</button>`;
+  function blockHTML(b) {
+    const P = PAL[b.t];
+    if (b.t === 'rep') {
+      return `<div class="blk loop${target === b.id ? ' sel' : ''}" data-id="${b.id}">
+        <div class="row" data-sel="${b.id}"><span class="lab">🔁 repetir</span>${step(b)}<span>veces</span>${del(b)}</div>
+        <div class="slot">${b.body.length ? b.body.map(blockHTML).join('') : '<span class="slot-empty">Toca este bloque verde y luego elige bloques para meterlos aquí.</span>'}</div>
+        <div class="foot"></div></div>`;
+    }
+    let inner = `<span class="lab">${P.txt}</span>`;
+    if (b.t === 'fwd') inner += step(b) + '<span>pasos</span>';
+    if (b.t === 'icon') inner += `<button class="iconpick" data-icon="${b.id}" aria-label="Cambiar ícono">${ICON_EMOJI[b.icon]}</button>`;
+    return `<div class="blk ${P.cls}" data-id="${b.id}"><div class="row">${inner}${del(b)}</div></div>`;
+  }
+  function renderProg() {
+    $('prog').innerHTML = `<div class="blk ev c-ev${target === 'main' ? ' sel' : ''}"><div class="row" data-sel="main"><span class="lab">al presionar el botón A</span></div></div>
+      <div class="body">${prog.length ? prog.map(blockHTML).join('') : '<span class="main-empty">Toca los bloques de arriba para armar tu programa.</span>'}</div>`;
+    const L = LEVELS[lvl], n = count(prog);
+    $('count').textContent = `${n} ${n === 1 ? 'bloque' : 'bloques'}` + (L.limit ? ` · máximo ${L.limit}` : '');
+    $('where').textContent = target === 'main' ? 'Los bloques nuevos van al programa principal.' : 'Los bloques nuevos van ADENTRO del “repetir” marcado. Toca “al presionar el botón A” para salir.';
+  }
+  function setLock(v) {
+    running = v;
+    document.querySelectorAll('.pb, #clear, #hint, #levels button, #prog button, #btnB').forEach(b => b.disabled = v);
+    $('run').disabled = v; $('btnA').disabled = v;
+  }
+  function highlight(id) {
+    document.querySelectorAll('.blk.run').forEach(e => e.classList.remove('run'));
+    if (id) { const e = document.querySelector(`.blk[data-id="${id}"]`); if (e) e.classList.add('run'); }
+  }
+
+  // ---------- Ejecutar ----------
+  async function run() {
+    if (running) return;
+    const L = LEVELS[lvl];
+    if (!prog.length) { fb('Tu programa está vacío. Toca los bloques para armarlo.', 'no'); return; }
+    setLock(true); $('next').hidden = true;
+    if (L.wall) {
+      let ny; do { ny = 1 + Math.floor(Math.random() * 3); } while (ny === wallY && Math.random() < .7);
+      const moved = ny !== wallY; wallY = ny; targetSegs = wallTarget(L.start, wallY);
+      fb(moved ? '¡La pared se movió!' : 'El robot empieza…');
+    } else fb('El robot sigue tu programa…');
+    resetDrawing(); await wait(400);
+    let stop = false, crashed = false, usedSensor = false, actions = 0;
+
+    async function move() {
+      const nx = bot.x + DIRS[bot.d][0], ny = bot.y + DIRS[bot.d][1];
+      if (nx < 0 || ny < 0 || nx > N || ny > N) { await bump(); fb('¡Uy! El robot se iba a salir del papel.', 'no'); return false; }
+      if (wallY !== null && ny === wallY) { await bump(); fb('¡Pum! El robot chocó con la pared. ¿Qué sensor lo puede ayudar?', 'no'); return false; }
+      beep('step');
+      const ox = bot.x, oy = bot.y;
+      if (bot.pen) { bot.drawing = true; bot.fx = ox; bot.fy = oy; }
+      await anim(360, e => { bot.px = ox + (nx - ox) * e; bot.py = oy + (ny - oy) * e; draw(); });
+      bot.drawing = false; if (bot.pen) segs.push([ox, oy, nx, ny]);
+      bot.x = nx; bot.y = ny; updateSonar(); draw(); return true;
+    }
+    async function bump() {
+      crashed = true; beep('bump'); showIcon(ICONS.sad);
+      await anim(320, e => { const k = Math.sin(e * Math.PI) * .2; bot.px = bot.x + DIRS[bot.d][0] * k; bot.py = bot.y + DIRS[bot.d][1] * k; draw(); });
+    }
+    async function servoTo(a) {
+      if (bot.servo === a) return;
+      beep('servo'); const a0 = bot.servo;
+      await anim(300, e => setServo(a0 + (a - a0) * e));
+      bot.servo = a; bot.pen = a === 0; servoLabel(); draw();
+    }
+    async function exec(list) {
+      for (const b of list) {
+        if (stop) return;
+        if (++actions > 400) { stop = true; fb('¡Son demasiadas órdenes para el robot!', 'no'); return; }
+        highlight(b.id);
+        if (b.t === 'down') await servoTo(0);
+        else if (b.t === 'up') await servoTo(90);
+        else if (b.t === 'fwd') { showIcon(arrowFor(bot.d)); for (let i = 0; i < b.n; i++) if (!(await move())) { stop = true; return; } }
+        else if (b.t === 'R' || b.t === 'L') {
+          beep('turn'); const dir = b.t === 'R' ? 1 : -1, a0 = bot.ang;
+          await anim(340, e => { bot.ang = a0 + 90 * dir * e; draw(); });
+          bot.ang = a0 + 90 * dir; bot.d = (bot.d + (dir === 1 ? 1 : 3)) % 4; showIcon(arrowFor(bot.d)); updateSonar(); draw();
+        }
+        else if (b.t === 'rep') { for (let k = 0; k < b.n; k++) { await exec(b.body); if (stop) return; } }
+        else if (b.t === 'wall') {
+          usedSensor = true; showIcon(arrowFor(bot.d));
+          while (true) {
+            const nx = bot.x + DIRS[bot.d][0], ny = bot.y + DIRS[bot.d][1];
+            if (wallY !== null && ny === wallY) { beep('ping'); fb(`El ultrasónico vio la pared a 10 cm. ¡Alto!`, 'ok'); break; }
+            if (nx < 0 || ny < 0 || nx > N || ny > N) { beep('ping'); break; }
+            beep('ping'); if (!(await move())) { stop = true; return; }
+          }
+        }
+        else if (b.t === 'icon') { showIcon(ICONS[b.icon]); await wait(500); }
+        await wait(70);
+      }
+    }
+    await exec(prog);
+    highlight(null);
+    if (!crashed) check(usedSensor);
+    setLock(false); renderProg();
+  }
+  function check(usedSensor) {
+    const L = LEVELS[lvl];
+    if (L.free) {
+      fb(segs.length ? '¡Qué lindo dibujo! Así se programa un robot de verdad.' : 'El robot se movió, pero no dibujó. ¿Bajaste el lápiz?', 'ok');
+      return;
+    }
+    const drawn = new Set(segs.map(s => key(...s)));
+    const same = drawn.size === targetSegs.size && [...targetSegs].every(k => drawn.has(k));
+    if (!same) {
+      if (!segs.length) fb('El robot no dibujó nada. ¿Bajaste el lápiz con el servo?', 'no');
+      else {
+        const miss = [...targetSegs].filter(k => !drawn.has(k)).length;
+        fb(miss ? `¡Casi! Faltan ${miss} ${miss === 1 ? 'cuadrito' : 'cuadritos'} del modelo.` : '¡Casi! El robot dibujó fuera del modelo.', 'no');
+      }
+      return;
+    }
+    if (L.limit && count(prog) > L.limit) { fb(`¡El dibujo quedó perfecto! Ahora hazlo con ${L.limit} bloques o menos usando “repetir”.`, 'no'); return; }
+    if (L.wall && !usedSensor) { fb('Esta vez tuviste suerte. Usa el sensor ultrasónico para que funcione siempre.', 'no'); return; }
+    beep('win'); showIcon(ICONS.happy);
+    if (!done.has(lvl)) { done.add(lvl); stars++; $('stars').textContent = stars; }
+    fb(L.win, 'ok'); renderLevels();
+    $('next').hidden = lvl >= LEVELS.length - 1;
+  }
+
+  // ---------- Eventos ----------
+  $('palette').addEventListener('click', e => {
+    const b = e.target.closest('[data-add]'); if (!b || running) return;
+    if (count(prog) >= 30) { fb('¡El programa está lleno!', 'no'); return; }
+    const t = b.dataset.add;
+    const nb = t === 'fwd' ? F(1) : t === 'rep' ? REP(4, []) : t === 'icon' ? B('icon', { icon: 'heart' }) : B(t);
+    const dest = target === 'main' ? prog : (find(target) || {}).b?.body;
+    (dest || prog).push(nb);
+    if (t === 'rep') target = nb.id;
+    fb(''); $('next').hidden = true; renderProg();
+  });
+  $('prog').addEventListener('click', e => {
+    if (running) return;
+    const el = e.target.closest('button, [data-sel]'); if (!el) return;
+    const d = el.dataset;
+    if (d.del) { const r = find(+d.del); if (r) { r.list.splice(r.i, 1); if (target === r.b.id || (r.b.t === 'rep' && !find(target))) target = 'main'; } }
+    else if (d.inc || d.dec) { const r = find(+(d.inc || d.dec)); if (r) { const max = r.b.t === 'rep' ? 8 : 6; r.b.n = Math.max(1, Math.min(max, r.b.n + (d.inc ? 1 : -1))); } }
+    else if (d.icon) { const r = find(+d.icon); if (r) { r.b.icon = ICON_ORDER[(ICON_ORDER.indexOf(r.b.icon) + 1) % ICON_ORDER.length]; showIcon(ICONS[r.b.icon]); } }
+    else if (d.sel) { target = d.sel === 'main' ? 'main' : (target === +d.sel ? 'main' : +d.sel); }
+    fb(''); renderProg();
+  });
+  $('clear').addEventListener('click', () => { if (running) return; prog = []; target = 'main'; renderProg(); resetDrawing(); fb(''); $('next').hidden = true; });
+  $('hint').addEventListener('click', () => { $('hintbox').hidden = !$('hintbox').hidden; });
+  $('run').addEventListener('click', run);
+  $('btnA').addEventListener('click', run);
+  $('btnB').addEventListener('click', () => { if (!running) { resetDrawing(); fb(''); } });
+  $('next').addEventListener('click', () => loadLevel(Math.min(lvl + 1, LEVELS.length - 1)));
+  $('levels').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) loadLevel(+b.dataset.lv); });
+
+  loadLevel(0);
+})();
+</script>
+
+</body>
+</html>

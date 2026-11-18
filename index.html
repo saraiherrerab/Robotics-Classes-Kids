@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Ing. Sarai Herrera">
+<title>MULTIPLAYER · Guía de Robótica</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800;900&display=swap">
+<style>
+/* Layout: cabecera de MULTIPLAYER; guía para papás; una línea de tiempo vertical con una tarjeta por lección y sus recursos; pie con la autoría */
+:root {
+  --bg: #FFF8EC; --card: #FFFDF8; --ink: #1F2A44; --soft: #46566E; --line: #E8DCC8;
+  --orange: #FF8A3D; --orange-d: #B4470F; --orange-l: #FFE7D6;
+  --blue: #3A86FF; --blue-d: #1D5FD1; --blue-l: #DCE9FF;
+  --green: #3BB273; --green-d: #1F7A4D; --green-l: #DDF4E7;
+  --mag: #B000B0; --mag-l: #F7DDF4; --yellow: #FFD23F;
+  --display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  --body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; line-height: 1.5; padding-inline: 16px; padding-block: 0 48px; }
+.wrap { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 28px; }
+a { color: inherit; }
+
+.hero { background: var(--ink); color: #FFF8EC; border-radius: 0 0 32px 32px; padding: 28px clamp(20px, 4vw, 44px) 34px; display: flex; flex-wrap: wrap; gap: 24px; align-items: center; justify-content: space-between; margin-inline: -16px; }
+.hero > div { flex: 1 1 420px; min-width: 0; }
+.brand { font-family: var(--display); font-weight: 700; font-size: 20px; letter-spacing: 4px; color: var(--yellow); margin: 0 0 6px; }
+.hero h1 { font-family: var(--display); font-weight: 700; font-size: clamp(36px, 6.5vw, 64px); line-height: 1.02; margin: 0; text-wrap: balance; }
+.hero p.sub { margin: 12px 0 0; font-size: clamp(18px, 2.4vw, 21px); color: #DDE4F0; max-width: 46ch; }
+.hero svg { flex: none; width: clamp(130px, 22vw, 200px); height: auto; }
+
+.howto { background: var(--card); border: 3px solid var(--ink); border-radius: 24px; padding: 20px 24px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.howto h2 { grid-column: 1 / -1; margin: 0; font-family: var(--display); font-weight: 600; font-size: 26px; }
+.tip { display: flex; gap: 12px; align-items: flex-start; min-width: 0; }
+.tip .n { flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--yellow); border: 3px solid var(--ink); font-family: var(--display); font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.tip p { margin: 0; font-weight: 700; color: var(--soft); }
+.tip b { color: var(--ink); }
+
+.progress { display: flex; flex-wrap: wrap; align-items: center; gap: 14px; font-weight: 800; }
+.bar { flex: 1 1 220px; height: 18px; border-radius: 999px; background: var(--card); border: 3px solid var(--ink); overflow: hidden; }
+.bar span { display: block; height: 100%; width: 0; background: var(--green); transition: width .4s; }
+
+.timeline { display: flex; flex-direction: column; gap: 26px; position: relative; }
+.lesson { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 18px; }
+.badge { width: 92px; height: 84px; border-radius: 22px; border: 4px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--display); line-height: 1; background: var(--card); box-shadow: 5px 5px 0 var(--ink); }
+.badge small { font-size: 13px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+.badge b { font-size: 34px; font-weight: 700; }
+.l1 .badge { background: var(--orange-l); } .l2 .badge { background: var(--blue-l); } .l3 .badge { background: var(--mag-l); } .l4 .badge { background: var(--green-l); } .l5 .badge { background: #FFF1B8; }
+.lcard { background: var(--card); border: 3px solid var(--ink); border-radius: 26px; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.date { margin: 0; font-weight: 900; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--orange-d); }
+.lcard h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(25px, 3.4vw, 32px); line-height: 1.12; text-wrap: balance; }
+.learn { margin: 0; color: var(--soft); font-weight: 700; max-width: 65ch; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font-weight: 800; font-size: 15px; background: var(--bg); border: 2px solid var(--line); border-radius: 999px; padding: 2px 12px; }
+.res { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 14px; }
+.item { display: flex; flex-direction: column; gap: 10px; border: 3px solid var(--ink); border-radius: 20px; padding: 14px 16px; background: #FFFFFF; min-width: 0; }
+.item.seen { background: var(--green-l); }
+.type { align-self: flex-start; font-weight: 900; font-size: 13px; letter-spacing: 1.5px; text-transform: uppercase; padding: 3px 10px; border-radius: 8px; color: #FFFFFF; }
+.t-slides { background: var(--orange-d); } .t-game { background: var(--blue-d); } .t-print { background: var(--mag); } .t-sim { background: var(--green-d); }
+.item h4 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 22px; line-height: 1.15; }
+.item p { margin: 0; color: var(--soft); font-weight: 700; font-size: 16px; }
+.go { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; font-family: var(--display); font-weight: 600; font-size: 19px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 14px; padding: 9px 14px; box-shadow: 3px 3px 0 var(--ink); }
+.go:hover { background: #FFE070; }
+.go:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.go.ask { background: var(--bg); box-shadow: none; cursor: default; font-size: 16px; font-family: var(--body); font-weight: 800; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 15px; color: var(--soft); cursor: pointer; }
+.check input { width: 22px; height: 22px; accent-color: var(--green-d); }
+.home { background: var(--bg); border: 2px dashed #C9B89C; border-radius: 16px; padding: 10px 14px; display: flex; gap: 10px; align-items: flex-start; }
+.home p { margin: 0; font-weight: 700; font-size: 16px; color: var(--soft); }
+.home b { color: var(--ink); }
+
+footer { border-top: 3px solid var(--ink); padding-top: 18px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 10px; font-weight: 800; color: var(--soft); font-size: 16px; }
+footer strong { color: var(--ink); font-family: var(--display); font-weight: 700; letter-spacing: 2px; }
+a:focus-visible, input:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+@media (max-width: 760px) { .howto { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 560px) {
+  .lesson { grid-template-columns: minmax(0, 1fr); }
+  .badge { width: auto; height: auto; flex-direction: row; gap: 10px; padding: 8px 14px; align-self: flex-start; }
+  .badge b { font-size: 26px; }
+}
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <header class="hero">
+    <div>
+      <p class="brand">MULTIPLAYER</p>
+      <h1>Robótica: repasa en casa</h1>
+      <p class="sub">Todas las lecciones del robot que dibuja, semana a semana. Presentaciones y juegos para practicar con la familia.</p>
+    </div>
+    <svg viewBox="0 0 220 210" role="img" aria-label="Un robot sonriente con un lápiz">
+      <path d="M10 196 C60 170 110 206 170 182 S210 176 214 186" stroke="#FF8A3D" stroke-width="7" fill="none" stroke-linecap="round"/>
+      <rect x="104" y="122" width="12" height="62" fill="#FFD23F"/>
+      <path d="M104 184 L116 184 L110 198 Z" fill="#FFF8EC"/>
+      <line x1="110" y1="34" x2="110" y2="14" stroke="#FFF8EC" stroke-width="6"/>
+      <circle cx="110" cy="10" r="9" fill="#FF8A3D"/>
+      <rect x="40" y="34" width="140" height="110" rx="24" fill="#3A86FF"/>
+      <rect x="62" y="56" width="96" height="46" rx="12" fill="#1F2A44"/>
+      <circle cx="88" cy="79" r="15" fill="#FFD23F"/><circle cx="132" cy="79" r="15" fill="#FFD23F"/>
+      <circle cx="88" cy="79" r="6" fill="#1F2A44"/><circle cx="132" cy="79" r="6" fill="#1F2A44"/>
+      <path d="M90 118 Q110 132 130 118" stroke="#FFF8EC" stroke-width="5" fill="none" stroke-linecap="round"/>
+      <circle cx="60" cy="150" r="22" fill="#FFF8EC"/><circle cx="160" cy="150" r="22" fill="#FFF8EC"/>
+      <circle cx="60" cy="150" r="8" fill="#1F2A44"/><circle cx="160" cy="150" r="8" fill="#1F2A44"/>
+    </svg>
+  </header>
+
+  <section class="howto" aria-labelledby="howto-t">
+    <h2 id="howto-t">Para los papás: cómo usar esta guía</h2>
+    <div class="tip"><span class="n">1</span><p>Elige una <b>lección</b> y abre primero la <b>presentación</b>: cuéntenla juntos con sus palabras.</p></div>
+    <div class="tip"><span class="n">2</span><p>Después jueguen los <b>juegos</b>. Se abren en una pestaña nueva y funcionan en computadora, tableta o teléfono.</p></div>
+    <div class="tip"><span class="n">3</span><p>Marquen <b>“¡Ya lo repasé!”</b> en cada recurso. Esta página lo recuerda en este mismo navegador.</p></div>
+  </section>
+
+  <div class="progress" aria-live="polite">
+    <span>Mi avance:</span>
+    <div class="bar" aria-hidden="true"><span id="barFill"></span></div>
+    <span id="barText">0 de 0</span>
+  </div>
+
+  <main class="timeline">
+
+    <article class="lesson l1">
+      <div class="badge"><small>Lección</small><b>1</b></div>
+      <div class="lcard">
+        <p class="date">Sábado 10 de octubre</p>
+        <h3>El robot que dibuja y los ángulos</h3>
+        <p class="learn">Qué es un robot (siente, piensa y se mueve), cómo funciona nuestro robot de dibujo con su sensor ultrasónico, motores y servomotor, y los tres ángulos: agudo, recto y obtuso.</p>
+        <div class="chips"><span class="chip">robot</span><span class="chip">sensor ultrasónico</span><span class="chip">motores</span><span class="chip">servomotor</span><span class="chip">agudo · recto · obtuso</span></div>
+        <div class="res">
+          <div class="item" data-id="l1-slides">
+            <span class="type t-slides">Presentación</span>
+            <h4>El Robot que Dibuja</h4>
+            <p>14 diapositivas: qué es un robot, sus partes y qué es un ángulo.</p>
+            <a class="go" href="presentaciones/el-robot-que-dibuja.pdf" target="_blank" rel="noopener">Abrir presentación ↗</a>
+            <label class="check"><input type="checkbox" id="c-l1-slides"> ¡Ya lo repasé!</label>
+          </div>
+          <div class="item" data-id="l1-game">
+            <span class="type t-game">Juego</span>
+            <h4>Juegos de Ángulos</h4>
+            <p>Abre el ángulo, adivina cuál es y maneja al robot.</p>
+            <a class="go" href="juegos/juegos-de-angulos.html" target="_blank" rel="noopener">Jugar ↗</a>
+            <label class="check"><input type="checkbox" id="c-l1-game"> ¡Ya lo repasé!</label>
+          </div>
+          <div class="item" data-id="l1-croc">
+            <span class="type t-game">Juego</span>
+            <h4>El Cocodrilo Ángulo</h4>
+            <p>La boca de Coco es un ángulo. ¡Dale de comer peces!</p>
+            <a class="go" href="juegos/el-cocodrilo-angulo.html" target="_blank" rel="noopener">Jugar ↗</a>
+            <label class="check"><input type="checkbox" id="c-l1-croc"> ¡Ya lo repasé!</label>
+          </div>
+        </div>
+        <div class="home"><span aria-hidden="true">🏠</span><p><b>En casa:</b> hagan ángulos con los brazos. Casi cerrados es agudo, en forma de L es recto, muy abiertos es obtuso.</p></div>
+      </div>
+    </article>
+
+    <article class="lesson l2">
+      <div class="badge"><small>Lección</small><b>2</b></div>
+      <div class="lcard">
+        <p class="date">Sábado 17 de octubre</p>
+        <h3>Los ángulos tienen números y el robot sigue órdenes</h3>
+        <p class="learn">Los ángulos se miden en grados: el recto mide 90°. Programamos al robot con órdenes (avanzar, girar a la derecha y a la izquierda) para dibujar líneas, esquinas y cuadrados.</p>
+        <div class="chips"><span class="chip">grados</span><span class="chip">90° = recto</span><span class="chip">avanzar y girar</span><span class="chip">cuadrado = 4 ángulos de 90°</span><span class="chip">¿qué es un robot?</span></div>
+        <div class="res">
+          <div class="item" data-id="l2-grados">
+            <span class="type t-game">Juego</span>
+            <h4>Ángulos y Grados</h4>
+            <p>Nivel 1: repaso. Nivel 2: mide los ángulos con el transportador.</p>
+            <a class="go" href="juegos/angulos-y-grados.html" target="_blank" rel="noopener">Jugar ↗</a>
+            <label class="check"><input type="checkbox" id="c-l2-grados"> ¡Ya lo repasé!</label>
+          </div>
+          <div class="item" data-id="l2-robot">
+            <span class="type t-game">Juego</span>
+            <h4>Programa al Robot</h4>
+            <p>Arma las órdenes y mira cómo el robot dibuja solito.</p>
+            <a class="go" href="juegos/programa-al-robot.html" target="_blank" rel="noopener">Jugar ↗</a>
+            <label class="check"><input type="checkbox" id="c-l2-robot"> ¡Ya lo repasé!</label>
+          </div>
+          <div class="item" data-id="l2-fichas">
+            <span class="type t-print">Fichas</span>
+            <h4>Fichas de Robótica y Ángulos</h4>
+            <p>Servomotor, robot de dibujo y “¿qué es y qué no es un robot?”.</p>
+            <a class="go" href="fichas/ficha-1-servomotor.pdf" target="_blank" rel="noopener">El servomotor ↗</a>
+            <a class="go" href="fichas/ficha-1-robot-de-dibujo.pdf" target="_blank" rel="noopener">El robot de dibujo ↗</a>
+            <a class="go" href="fichas/ficha-2-que-es-un-robot.pdf" target="_blank" rel="noopener">¿Qué es un robot? ↗</a>
+            <label class="check"><input type="checkbox" id="c-l2-fichas"> ¡Ya lo repasé!</label>
+          </div>
+        </div>
+        <div class="home"><span aria-hidden="true">🏠</span><p><b>En casa:</b> busquen esquinas de 90° (puertas, libros, mesas). Uno es el robot y el otro le da órdenes para caminar un cuadrado.</p></div>
+      </div>
+    </article>
+
+    <article class="lesson l3">
+      <div class="badge"><small>Lección</small><b>3</b></div>
+      <div class="lcard">
+        <p class="date">Sábado 31 de octubre</p>
+        <h3>Programamos la micro:bit</h3>
+        <p class="learn">Armamos programas con bloques como en MakeCode: bajar y subir el lápiz con el servo, avanzar, girar, repetir y usar el sensor ultrasónico para no chocar.</p>
+        <div class="chips"><span class="chip">micro:bit</span><span class="chip">bloques</span><span class="chip">al presionar el botón A</span><span class="chip">repetir</span><span class="chip">sensor ultrasónico</span></div>
+        <div class="res">
+          <div class="item" data-id="l3-sim">
+            <span class="type t-sim">Simulador</span>
+            <h4>Programa la micro:bit</h4>
+            <p>Bloques, botón A y robot que dibuja. 6 niveles.</p>
+            <a class="go" href="juegos/programa-la-microbit.html" target="_blank" rel="noopener">Programar ↗</a>
+            <label class="check"><input type="checkbox" id="c-l3-sim"> ¡Ya lo repasé!</label>
+          </div>
+        </div>
+        <div class="home"><span aria-hidden="true">🏠</span><p><b>En casa:</b> pídanle que explique cómo se dibuja un cuadrado con “repetir”: 4 veces avanzar y girar 90°.</p></div>
+      </div>
+    </article>
+
+    <article class="lesson l4">
+      <div class="badge"><small>Lección</small><b>4</b></div>
+      <div class="lcard">
+        <p class="date">Sábado 7 de noviembre</p>
+        <h3>La lógica de programar los servos</h3>
+        <p class="learn">Estudiamos el código que mueve los servos desde la micro:bit: al iniciar se despierta al ayudante (reset 64), con el botón A los 3 servos van a 90° y con el botón B vuelven a 0°. Además vimos en físico las piezas del circuito: la micro:bit, la Motor:bit, la placa PCA9685 y los servos.</p>
+        <div class="chips"><span class="chip">reset 64</span><span class="chip">botón A = 90°</span><span class="chip">botón B = 0°</span><span class="chip">Servo1, Servo2, Servo3</span><span class="chip">micro:bit · Motor:bit · PCA9685 · servos</span></div>
+        <div class="res">
+          <div class="item" data-id="l4-code">
+            <span class="type t-sim">Código MakeCode</span>
+            <h4>El código de la clase</h4>
+            <p>El programa real de los servos. Ábrelo y prueba los botones A y B en la micro:bit de la pantalla.</p>
+            <a class="go" href="https://makecode.microbit.org/S83031-27809-63354-28005" target="_blank" rel="noopener">Abrir en MakeCode ↗</a>
+            <label class="check"><input type="checkbox" id="c-l4-code"> ¡Ya lo repasé!</label>
+          </div>
+          <div class="item" data-id="l4-slide">
+            <span class="type t-slides">Presentación</span>
+            <h4>El código de los servos</h4>
+            <p>Qué hace cada bloque del programa con los botones A y B.</p>
+            <a class="go" href="presentaciones/el-codigo-de-los-servos.pdf" target="_blank" rel="noopener">Abrir presentación ↗</a>
+            <label class="check"><input type="checkbox" id="c-l4-slide"> ¡Ya lo repasé!</label>
+          </div>
+        </div>
+        <div class="home"><span aria-hidden="true">🏠</span><p><b>En casa:</b> pregúntenle “¿qué número nunca cambiamos en el código?” (el 64) y “¿a cuántos grados sube el brazo con el botón A?” (90°). Que les nombre las 4 piezas que vio en clase.</p></div>
+      </div>
+    </article>
+
+    <article class="lesson l5">
+      <div class="badge"><small>Lección</small><b>5</b></div>
+      <div class="lcard">
+        <p class="date">Sábado 14 de noviembre</p>
+        <h3>El ayudante de los servos</h3>
+        <p class="learn">Repasamos cómo se conecta la placa PCA9685 (el ayudante) a la Motor:bit: los 4 cables del puerto IIC (SCL = pin P19, SDA = pin P20), las pilas de los servos y el servo en el canal 0.</p>
+        <div class="chips"><span class="chip">PCA9685</span><span class="chip">Motor:bit</span><span class="chip">SCL = P19</span><span class="chip">SDA = P20</span><span class="chip">canal 0 = Servo1</span></div>
+        <div class="res">
+          <div class="item" data-id="l5-slides">
+            <span class="type t-slides">Presentación</span>
+            <h4>El ayudante de los servos</h4>
+            <p>Los personajes, el diagrama y cada cable con su trabajo.</p>
+            <a class="go" href="presentaciones/el-ayudante-de-los-servos.pdf" target="_blank" rel="noopener">Abrir presentación ↗</a>
+            <label class="check"><input type="checkbox" id="c-l5-slides"> ¡Ya lo repasé!</label>
+          </div>
+          <div class="item" data-id="l5-game">
+            <span class="type t-game">Juego</span>
+            <h4>¡Conecta al ayudante!</h4>
+            <p>Conecta cables, pilas y servo, enciende y prueba A y B.</p>
+            <a class="go" href="juegos/conecta-al-ayudante.html" target="_blank" rel="noopener">Jugar ↗</a>
+            <label class="check"><input type="checkbox" id="c-l5-game"> ¡Ya lo repasé!</label>
+          </div>
+        </div>
+        <div class="home"><span aria-hidden="true">🏠</span><p><b>En casa:</b> que les cuente el trabajo de cada cable: G es el caminito de regreso, V es la comida del ayudante, SCL es el tambor y SDA es el cartero.</p></div>
+      </div>
+    </article>
+
+  </main>
+
+  <footer>
+    <span><strong>MULTIPLAYER</strong> · Robótica para niños</span>
+    <span>Recursos creados por la Ing. Sarai Herrera</span>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const boxes = [...document.querySelectorAll('.check input')];
+  let saved = {};
+  try { saved = JSON.parse(localStorage.getItem('multiplayer-repaso') || '{}') || {}; } catch (e) { saved = {}; }
+  function update() {
+    const done = boxes.filter(b => b.checked).length;
+    document.getElementById('barFill').style.width = (boxes.length ? done / boxes.length * 100 : 0) + '%';
+    document.getElementById('barText').textContent = `${done} de ${boxes.length} repasados`;
+    boxes.forEach(b => b.closest('.item').classList.toggle('seen', b.checked));
+  }
+  boxes.forEach(b => {
+    b.checked = !!saved[b.id];
+    b.addEventListener('change', () => {
+      saved[b.id] = b.checked;
+      try { localStorage.setItem('multiplayer-repaso', JSON.stringify(saved)); } catch (e) {}
+      update();
+    });
+  });
+  update();
+})();
+</script>
+
+</body>
+</html>

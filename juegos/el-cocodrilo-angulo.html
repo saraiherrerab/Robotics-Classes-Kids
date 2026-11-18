@@ -1,0 +1,341 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>El Cocodrilo Ángulo</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800&display=swap">
+<style>
+/* Layout: una laguna grande con el cocodrilo al centro; arriba la misión, abajo los botones gigantes */
+:root {
+  --bg: #DFF3EA; --water: #8FD3E8; --water-d: #5BB8D6; --card: #FFFDF8; --ink: #1F2A44; --soft: #46566E;
+  --croc: #3BB273; --croc-d: #1F7A4D; --belly: #C9EBA8; --mouth: #FF8FA3;
+  --orange: #FF8A3D; --orange-d: #C2410C; --blue: #3A86FF; --blue-d: #1D5FD1; --yellow: #FFD23F;
+  --display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  --body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); margin: 0; padding-inline: 16px; padding-block: 16px 40px; font-size: 18px; }
+.wrap { max-width: 980px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-size: clamp(30px, 5.5vw, 50px); font-weight: 700; margin: 0; line-height: 1; color: var(--croc-d); text-wrap: balance; }
+.score { display: flex; gap: 10px; flex-wrap: wrap; }
+.pill { font-family: var(--display); font-weight: 600; font-size: 22px; background: var(--card); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 16px; }
+.pill.fish { background: var(--yellow); }
+.mission { background: var(--card); border: 4px solid var(--ink); border-radius: 24px; padding: 14px 20px; display: flex; flex-wrap: wrap; align-items: center; gap: 12px; box-shadow: 6px 6px 0 var(--ink); }
+.mission p { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.6vw, 32px); line-height: 1.2; flex: 1 1 300px; min-width: 0; }
+.tag { display: inline-block; padding: 2px 14px; border-radius: 14px; border: 3px solid var(--ink); }
+.t-agudo { background: #FFE0CC; color: var(--orange-d); }
+.t-recto { background: #D4F2E1; color: var(--croc-d); }
+.t-obtuso { background: #DCE9FF; color: var(--blue-d); }
+.lake { position: relative; background: var(--water); border: 4px solid var(--ink); border-radius: 28px; overflow: hidden; touch-action: none; }
+.lake svg { display: block; width: 100%; height: auto; }
+.bubble { font-family: var(--display); font-weight: 600; font-size: clamp(20px, 3.4vw, 30px); position: absolute; left: 50%; top: 14px; transform: translateX(-50%); background: var(--card); border: 3px solid var(--ink); border-radius: 20px; padding: 6px 18px; white-space: nowrap; max-width: calc(100% - 24px); overflow: hidden; text-overflow: ellipsis; }
+.bubble[hidden] { display: none; }
+.controls { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+.btn { font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.6vw, 30px); padding: 14px 26px; border-radius: 20px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 5px 5px 0 var(--ink); transition: transform .08s; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 2px 2px 0 var(--ink); }
+.btn:disabled { opacity: .45; cursor: default; }
+.b-ñam { background: var(--yellow); font-size: clamp(26px, 4.4vw, 38px); padding: 14px 40px; }
+.b-agudo { background: #FFE0CC; } .b-recto { background: #D4F2E1; } .b-obtuso { background: #DCE9FF; }
+.b-go { background: var(--croc); color: var(--card); }
+.slider { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; justify-content: center; font-weight: 800; font-size: 20px; }
+.slider input { width: min(420px, 100%); height: 40px; accent-color: var(--croc-d); }
+.hint { text-align: center; margin: 0; font-size: 19px; color: var(--soft); font-weight: 800; }
+.overlay { position: absolute; inset: 0; background: rgba(223, 243, 234, .94); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; padding: 20px; text-align: center; }
+.overlay[hidden] { display: none; }
+.overlay h2 { font-family: var(--display); font-size: clamp(32px, 6vw, 56px); margin: 0; color: var(--croc-d); line-height: 1.05; }
+.overlay p { margin: 0; font-size: clamp(19px, 3vw, 24px); font-weight: 800; max-width: 34ch; }
+.overlay .row { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+.dots { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+.dots span { width: 20px; height: 20px; border-radius: 50%; border: 3px solid var(--ink); background: var(--card); }
+.dots span.ok { background: var(--croc); } .dots span.no { background: var(--orange); } .dots span.now { background: var(--yellow); }
+button:focus-visible, input:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+#upper { cursor: grab; }
+@media (prefers-reduced-motion: reduce) { .btn { transition: none; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <h1>El cocodrilo ángulo</h1>
+    <div class="score">
+      <span class="pill fish" aria-live="polite">🐟 <span id="fishCount">0</span> peces</span>
+      <span class="pill" id="roundPill">Ronda 0 de 10</span>
+    </div>
+  </header>
+
+  <div class="mission"><p id="mission">¡Hola! Soy Coco, el cocodrilo. Mi boca es un <b>ángulo</b>.</p></div>
+
+  <div class="lake" id="lake">
+    <svg id="svg" viewBox="0 0 640 420" aria-label="Cocodrilo con la boca abierta formando un ángulo">
+      <!-- agua y orilla -->
+      <path d="M0 330 Q40 318 80 330 T160 330 T240 330 T320 330 T400 330 T480 330 T560 330 T640 330 V420 H0 Z" fill="#5BB8D6"/>
+      <circle cx="560" cy="80" r="44" fill="#FFD23F"/>
+      <!-- cola y cuerpo -->
+      <path d="M-20 300 Q30 250 90 268 L150 300 Q60 330 -20 330 Z" fill="#1F7A4D"/>
+      <ellipse cx="160" cy="300" rx="130" ry="62" fill="#3BB273"/>
+      <ellipse cx="170" cy="322" rx="100" ry="30" fill="#C9EBA8"/>
+      <path d="M70 262 l14 -16 l14 16 M110 250 l14 -16 l14 16 M150 246 l14 -16 l14 16" fill="#1F7A4D"/>
+      <ellipse cx="110" cy="356" rx="26" ry="16" fill="#1F7A4D"/>
+      <ellipse cx="220" cy="358" rx="26" ry="16" fill="#1F7A4D"/>
+      <g transform="translate(250 296)">
+        <!-- interior de la boca -->
+        <path id="mouthIn" fill="#FF8FA3"/>
+        <!-- mandíbula de abajo (fija) -->
+        <g>
+          <path d="M-30 -2 L300 -2 Q340 -2 342 18 Q340 50 300 54 L-30 54 Z" fill="#3BB273"/>
+          <path d="M-20 30 L300 30 Q330 30 330 40 Q318 52 290 52 L-20 52 Z" fill="#C9EBA8"/>
+          <path id="lowTeeth" fill="#FFFDF8" stroke="#1F2A44" stroke-width="2"/>
+        </g>
+        <!-- marca del ángulo -->
+        <path id="arc" fill="none" stroke-width="7" stroke-linecap="round"/>
+        <!-- pez -->
+        <g id="fish" opacity="0">
+          <ellipse cx="0" cy="0" rx="30" ry="18" fill="#FF8A3D" stroke="#1F2A44" stroke-width="3"/>
+          <path d="M26 0 L48 -16 L48 16 Z" fill="#FF8A3D" stroke="#1F2A44" stroke-width="3"/>
+          <circle cx="-14" cy="-4" r="4" fill="#1F2A44"/>
+        </g>
+        <!-- mandíbula de arriba (se mueve) -->
+        <g id="upper">
+          <path d="M-36 2 L300 2 Q336 2 336 -18 Q330 -52 290 -56 L60 -70 Q10 -74 -20 -50 Q-40 -30 -36 2 Z" fill="#3BB273"/>
+          <path id="upTeeth" fill="#FFFDF8" stroke="#1F2A44" stroke-width="2"/>
+          <ellipse cx="300" cy="-44" rx="7" ry="5" fill="#1F7A4D"/>
+          <circle cx="40" cy="-76" r="28" fill="#3BB273"/>
+          <circle cx="40" cy="-80" r="18" fill="#FFFDF8" stroke="#1F2A44" stroke-width="3"/>
+          <circle id="pupil" cx="44" cy="-80" r="8" fill="#1F2A44"/>
+          <path d="M18 -98 Q40 -112 62 -98" stroke="#1F7A4D" stroke-width="6" fill="none" stroke-linecap="round"/>
+        </g>
+        <circle cx="0" cy="0" r="11" fill="#FFD23F" stroke="#1F2A44" stroke-width="3"/>
+      </g>
+    </svg>
+    <div class="bubble" id="bubble" hidden></div>
+
+    <div class="overlay" id="start">
+      <h2>¡Dale de comer a Coco!</h2>
+      <p>La boca de Coco es un ángulo. Ábrela como te pida y gana peces.</p>
+      <div class="row">
+        <button class="btn b-go" id="playBtn">¡A jugar!</button>
+        <button class="btn" id="practiceBtn">Practicar primero</button>
+      </div>
+    </div>
+    <div class="overlay" id="end" hidden>
+      <h2 id="endTitle">¡Coco está lleno!</h2>
+      <p id="endText"></p>
+      <div class="row">
+        <button class="btn b-go" id="againBtn">Jugar otra vez</button>
+        <button class="btn" id="practice2Btn">Practicar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="dots" id="dots" aria-hidden="true"></div>
+
+  <!-- Controles para abrir la boca -->
+  <div id="openCtrls" class="controls" hidden>
+    <div class="slider" style="width:100%">
+      <label for="jaw">Cierra</label>
+      <input type="range" id="jaw" min="10" max="140" value="30">
+      <span>Abre</span>
+    </div>
+    <p class="hint" style="width:100%">También puedes arrastrar la cabeza de Coco.</p>
+    <button class="btn b-ñam" id="nam">¡Ñam!</button>
+  </div>
+  <!-- Controles para adivinar -->
+  <div id="guessCtrls" class="controls" hidden>
+    <button class="btn b-agudo" data-g="agudo">Agudo</button>
+    <button class="btn b-recto" data-g="recto">Recto</button>
+    <button class="btn b-obtuso" data-g="obtuso">Obtuso</button>
+  </div>
+  <div id="nextCtrls" class="controls" hidden>
+    <button class="btn b-go" id="nextBtn">Siguiente ➜</button>
+  </div>
+  <div id="practiceCtrls" class="controls" hidden>
+    <button class="btn b-agudo" data-p="40">Agudo</button>
+    <button class="btn b-recto" data-p="90">Recto</button>
+    <button class="btn b-obtuso" data-p="125">Obtuso</button>
+    <button class="btn b-go" id="toGame">¡Ya sé, a jugar!</button>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const COL = { agudo: '#FF8A3D', recto: '#1F7A4D', obtuso: '#3A86FF' };
+  const kind = a => Math.abs(a - 90) <= 5 ? 'recto' : (a < 90 ? 'agudo' : 'obtuso');
+  const tag = k => `<span class="tag t-${k}">${k.toUpperCase()}</span>`;
+  const rad = d => d * Math.PI / 180;
+
+  // dientes
+  let lt = '', ut = '';
+  for (let x = 30; x <= 290; x += 26) { lt += `M${x} -2 l9 -14 l9 14 Z `; ut += `M${x + 12} 2 l9 14 l9 -14 Z `; }
+  $('lowTeeth').setAttribute('d', lt); $('upTeeth').setAttribute('d', ut);
+
+  let angle = 30, mode = 'idle', locked = false;
+  function draw(a = angle, showArc = true) {
+    $('upper').setAttribute('transform', `rotate(${-a})`);
+    const R = 300, x = R * Math.cos(rad(a)), y = -R * Math.sin(rad(a));
+    $('mouthIn').setAttribute('d', `M0 0 L${R} 0 A${R} ${R} 0 0 0 ${x} ${y} Z`);
+    const arc = $('arc'), k = kind(a), r = 70;
+    if (!showArc || a < 8) { arc.setAttribute('d', ''); return; }
+    if (k === 'recto') { const s = 46; arc.setAttribute('d', `M${s} 0 L${s} ${-s} L0 ${-s}`); }
+    else arc.setAttribute('d', `M${r} 0 A${r} ${r} 0 0 0 ${r * Math.cos(rad(a))} ${-r * Math.sin(rad(a))}`);
+    arc.setAttribute('stroke', COL[k]);
+  }
+  function setAngle(a) {
+    angle = Math.max(10, Math.min(140, a));
+    if (Math.abs(angle - 90) <= 5) angle = 90;
+    $('jaw').value = angle; draw();
+    if (mode === 'practice') say(`Ahora es un ángulo ${kind(angle).toUpperCase()}`);
+  }
+  function tween(from, to, dur, upd, done) {
+    if (reduce) { upd(to); done && done(); return; }
+    const t0 = performance.now();
+    const f = now => { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; upd(from + (to - from) * e); if (t < 1) requestAnimationFrame(f); else done && done(); };
+    requestAnimationFrame(f);
+  }
+  const say = t => { const b = $('bubble'); b.textContent = t; b.hidden = !t; };
+
+  // sonidos
+  let ac;
+  function sound(type) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+      o.connect(g); g.connect(ac.destination);
+      if (type === 'nam') { o.type = 'square'; o.frequency.setValueAtTime(320, n); o.frequency.exponentialRampToValueAtTime(90, n + .18); g.gain.setValueAtTime(.15, n); g.gain.exponentialRampToValueAtTime(.001, n + .22); o.start(n); o.stop(n + .23); }
+      else if (type === 'yay') { o.type = 'triangle'; [523, 659, 784].forEach((f, i) => o.frequency.setValueAtTime(f, n + i * .1)); g.gain.setValueAtTime(.15, n); g.gain.exponentialRampToValueAtTime(.001, n + .4); o.start(n); o.stop(n + .4); }
+      else { o.type = 'sine'; o.frequency.setValueAtTime(300, n); o.frequency.linearRampToValueAtTime(180, n + .3); g.gain.setValueAtTime(.12, n); g.gain.exponentialRampToValueAtTime(.001, n + .35); o.start(n); o.stop(n + .36); }
+    } catch (e) {}
+  }
+
+  // arrastrar la cabeza
+  const svg = $('svg');
+  function pointerAngle(ev) {
+    const pt = svg.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY;
+    const p = pt.matrixTransform(svg.getScreenCTM().inverse());
+    return Math.atan2(296 - p.y, p.x - 250) * 180 / Math.PI;
+  }
+  let dragging = false;
+  svg.addEventListener('pointerdown', ev => { if (!canMove()) return; dragging = true; svg.setPointerCapture(ev.pointerId); setAngle(Math.round(pointerAngle(ev))); });
+  svg.addEventListener('pointermove', ev => { if (dragging && canMove()) setAngle(Math.round(pointerAngle(ev))); });
+  svg.addEventListener('pointerup', () => dragging = false);
+  svg.addEventListener('pointercancel', () => dragging = false);
+  $('jaw').addEventListener('input', e => { if (canMove()) setAngle(+e.target.value); });
+  const canMove = () => !locked && (mode === 'practice' || (mode === 'open' && !answered));
+
+  // comer
+  function eat(done) {
+    locked = true;
+    const fish = $('fish'), a0 = angle, mid = rad(Math.min(angle, 100) / 2);
+    fish.setAttribute('opacity', 1);
+    tween(0, 1, 700, t => {
+      const d = 420 - 300 * t;
+      fish.setAttribute('transform', `translate(${d * Math.cos(mid)} ${-d * Math.sin(mid)})`);
+    }, () => {
+      fish.setAttribute('opacity', 0); sound('nam');
+      tween(a0, 4, 160, v => draw(v, false), () => {
+        setTimeout(() => tween(4, a0, 300, v => draw(v), () => { locked = false; done && done(); }), 220);
+      });
+    });
+  }
+  function shake(done) {
+    locked = true; sound('no');
+    const a0 = angle;
+    tween(0, 1, 500, t => draw(a0 + Math.sin(t * Math.PI * 6) * 6 * (1 - t)), () => { draw(a0); locked = false; done && done(); });
+  }
+  const blink = () => { $('pupil').setAttribute('r', 2); setTimeout(() => $('pupil').setAttribute('r', 8), 160); };
+  setInterval(blink, 3800);
+
+  // juego
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  let rounds = [], idx = 0, fishN = 0, results = [], answered = false, tries = 0;
+  const randFor = k => k === 'recto' ? 90 : k === 'agudo' ? 25 + Math.floor(Math.random() * 45) : 110 + Math.floor(Math.random() * 30);
+  function buildRounds() {
+    const openT = shuffle(['agudo', 'recto', 'obtuso', 'recto', 'obtuso']);
+    const guessT = shuffle(['agudo', 'recto', 'obtuso', 'agudo', 'obtuso']);
+    rounds = [];
+    for (let i = 0; i < 5; i++) { rounds.push({ type: 'open', k: openT[i] }); rounds.push({ type: 'guess', k: guessT[i], a: randFor(guessT[i]) }); }
+  }
+  function show(which) {
+    ['openCtrls', 'guessCtrls', 'nextCtrls', 'practiceCtrls'].forEach(id => $(id).hidden = id !== which);
+  }
+  function renderDots() {
+    $('dots').innerHTML = rounds.map((_, i) => `<span class="${results[i] === true ? 'ok' : results[i] === false ? 'no' : i === idx ? 'now' : ''}"></span>`).join('');
+  }
+  function startGame() {
+    buildRounds(); idx = 0; fishN = 0; results = []; $('fishCount').textContent = 0;
+    $('start').hidden = true; $('end').hidden = true; startRound();
+  }
+  function startRound() {
+    const r = rounds[idx]; answered = false; tries = 0; say('');
+    $('roundPill').textContent = `Ronda ${idx + 1} de ${rounds.length}`;
+    renderDots();
+    if (r.type === 'open') {
+      mode = 'open';
+      $('mission').innerHTML = `Abre la boca de Coco en un ángulo ${tag(r.k)} y dale de comer.`;
+      setAngle(r.k === 'agudo' ? 120 : 25);
+      show('openCtrls');
+    } else {
+      mode = 'guess';
+      $('mission').innerHTML = `¿Cómo tiene Coco la boca? Toca el nombre del ángulo.`;
+      tween(angle, r.a, 500, v => { angle = v; draw(v); }, () => { angle = r.a; draw(); });
+      show('guessCtrls'); $('guessCtrls').querySelectorAll('button').forEach(b => b.disabled = false);
+    }
+  }
+  function win(msg) {
+    results[idx] = results[idx] ?? true; fishN++; $('fishCount').textContent = fishN;
+    say(msg); renderDots();
+    eat(() => { sound('yay'); show('nextCtrls'); $('nextBtn').focus(); });
+  }
+  $('nam').addEventListener('click', () => {
+    if (mode !== 'open' || locked || answered) return;
+    const r = rounds[idx], k = kind(angle);
+    if (k === r.k) { answered = true; win(`¡Ñam! Ese es un ángulo ${k.toUpperCase()}.`); }
+    else {
+      tries++;
+      if (tries === 1) results[idx] = undefined;
+      say(`¡Ups! Ese es ${k.toUpperCase()}. ${r.k === 'agudo' ? 'Ciérrala más.' : r.k === 'obtuso' ? 'Ábrela más.' : 'Busca la esquina, como una L.'}`);
+      shake();
+      if (tries >= 3) { results[idx] = false; }
+    }
+  });
+  $('guessCtrls').querySelectorAll('button').forEach(b => b.addEventListener('click', () => {
+    if (mode !== 'guess' || locked || answered) return;
+    answered = true; $('guessCtrls').querySelectorAll('button').forEach(x => x.disabled = true);
+    const r = rounds[idx];
+    if (b.dataset.g === r.k) win(`¡Muy bien! Es ${r.k.toUpperCase()}.`);
+    else { results[idx] = false; renderDots(); say(`¡Casi! Era un ángulo ${r.k.toUpperCase()}.`); shake(() => show('nextCtrls')); }
+  }));
+  $('nextBtn').addEventListener('click', () => {
+    if (locked) return;
+    idx++;
+    if (idx >= rounds.length) return finish();
+    startRound();
+  });
+  function finish() {
+    mode = 'idle'; show(''); say(''); renderDots();
+    $('roundPill').textContent = 'Fin del juego';
+    $('mission').innerHTML = '¡Gracias por darme de comer!';
+    $('endTitle').textContent = fishN >= 8 ? '¡Coco está súper lleno!' : fishN >= 5 ? '¡Coco está contento!' : '¡Coco quiere más peces!';
+    $('endText').textContent = `Coco se comió ${fishN} de ${rounds.length} peces. ¡Ya conoces los ángulos agudo, recto y obtuso!`;
+    $('end').hidden = false; sound('yay');
+  }
+  function practice() {
+    mode = 'practice'; $('start').hidden = true; $('end').hidden = true; rounds = []; renderDots();
+    $('roundPill').textContent = 'Práctica';
+    $('mission').innerHTML = `Mueve la boca de Coco. Mira cómo cambia: ${tag('agudo')} ${tag('recto')} ${tag('obtuso')}`;
+    show('practiceCtrls'); $('openCtrls').hidden = false; $('nam').hidden = true;
+    setAngle(angle);
+  }
+  $('practiceCtrls').querySelectorAll('[data-p]').forEach(b => b.addEventListener('click', () => {
+    const to = +b.dataset.p; tween(angle, to, 350, v => { angle = v; draw(v); }, () => setAngle(to));
+  }));
+  const go = () => { $('nam').hidden = false; startGame(); };
+  $('playBtn').addEventListener('click', go);
+  $('againBtn').addEventListener('click', go);
+  $('toGame').addEventListener('click', go);
+  $('practiceBtn').addEventListener('click', practice);
+  $('practice2Btn').addEventListener('click', practice);
+  draw();
+})();
+</script>
+
+</body></html>
