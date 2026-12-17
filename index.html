@@ -46,7 +46,7 @@ a { color: inherit; }
 .badge { width: 92px; height: 84px; border-radius: 22px; border: 4px solid var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; font-family: var(--display); line-height: 1; background: var(--card); box-shadow: 5px 5px 0 var(--ink); }
 .badge small { font-size: 13px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
 .badge b { font-size: 34px; font-weight: 700; }
-.l1 .badge { background: var(--orange-l); } .l2 .badge { background: var(--blue-l); } .l3 .badge { background: var(--mag-l); } .l4 .badge { background: var(--green-l); } .l5 .badge { background: #FFF1B8; }
+.l1 .badge { background: var(--orange-l); } .l2 .badge { background: var(--blue-l); } .l3 .badge { background: var(--mag-l); } .l4 .badge { background: var(--green-l); } .l5 .badge { background: #FFF1B8; } .l6 .badge { background: #E9E1FF; }
 .lcard { background: var(--card); border: 3px solid var(--ink); border-radius: 26px; padding: 20px 22px 22px; display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .date { margin: 0; font-weight: 900; font-size: 15px; letter-spacing: 2px; text-transform: uppercase; color: var(--orange-d); }
 .lcard h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(25px, 3.4vw, 32px); line-height: 1.12; text-wrap: balance; }
@@ -270,6 +270,33 @@ body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
           </div>
         </div>
         <div class="home"><span aria-hidden="true">🏠</span><p><b>En casa:</b> que les cuente el trabajo de cada cable: G es el caminito de regreso, V es la comida del ayudante, SCL es el tambor y SDA es el cartero.</p></div>
+      </div>
+    </article>
+
+    <article class="lesson l6">
+      <div class="badge"><small>Lección</small><b>6</b></div>
+      <div class="lcard">
+        <p class="date">Nueva lección</p>
+        <h3>Dibujamos con ángulos: el brazo y las figuras</h3>
+        <p class="learn">Movemos un brazo robótico con sus 3 servos (hombro, codo y lápiz) eligiendo los ángulos para dibujar arcos. Después programamos al robot con giros de cualquier tamaño para hacer triángulos, hexágonos, octágonos y estrellas: los giros siempre suman una vuelta completa de 360°.</p>
+        <div class="chips"><span class="chip">Servo1 = hombro</span><span class="chip">Servo2 = codo</span><span class="chip">Servo3 = lápiz</span><span class="chip">girar 120° · 60° · 45°</span><span class="chip">vuelta completa = 360°</span></div>
+        <div class="res">
+          <div class="item" data-id="l6-brazo">
+            <span class="type t-game">Juego</span>
+            <h4>El brazo que dibuja</h4>
+            <p>Mueve el hombro y el codo grado a grado: toca estrellas y dibuja arcos.</p>
+            <a class="go" href="juegos/brazo-que-dibuja.html" target="_blank" rel="noopener">Jugar ↗</a>
+            <label class="check"><input type="checkbox" id="c-l6-brazo"> ¡Ya lo repasé!</label>
+          </div>
+          <div class="item" data-id="l6-figuras">
+            <span class="type t-sim">Simulador</span>
+            <h4>Figuras con ángulos</h4>
+            <p>Bloques como en MakeCode: “girar 120°”, “repetir” y figuras geométricas. 6 niveles.</p>
+            <a class="go" href="juegos/figuras-con-angulos.html" target="_blank" rel="noopener">Programar ↗</a>
+            <label class="check"><input type="checkbox" id="c-l6-figuras"> ¡Ya lo repasé!</label>
+          </div>
+        </div>
+        <div class="home"><span aria-hidden="true">🏠</span><p><b>En casa:</b> caminen un triángulo en el piso. Uno da 3 pasos y gira mucho (120°), tres veces. ¿Quedó mirando otra vez hacia el frente? ¡Dio una vuelta completa: 360°!</p></div>
       </div>
     </article>
 

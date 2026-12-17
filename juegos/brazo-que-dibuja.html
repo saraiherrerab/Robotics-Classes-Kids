@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Ing. Sarai Herrera">
+<title>El brazo que dibuja</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@700;800;900&display=swap">
+<style>
+/* Layout: a la izquierda el papel con el brazo robótico; a la derecha los controles de los 3 servos y sus bloques de MakeCode */
+:root {
+  --bg: #F1EDFF; --card: #FFFDF8; --paper: #FFFDF6; --ink: #1F2A44; --soft: #4A5670; --line: #DCE3F0;
+  --blue: #3A86FF; --blue-d: #1D5FD1; --blue-l: #DCE9FF;
+  --green: #2E9E62; --green-d: #1F7A4D; --green-l: #D6F2E2;
+  --orange: #FF8A3D; --orange-d: #C2410C; --orange-l: #FFE3CF;
+  --agudo: #E8702A; --recto: #2E9E62; --obtuso: #3A86FF;
+  --mc: #1F8A4C; --yellow: #FFD23F;
+  --display: 'Fredoka', 'Trebuchet MS', Arial, sans-serif;
+  --body: 'Nunito', 'Trebuchet MS', Arial, sans-serif;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 18px; margin: 0; padding-inline: 16px; padding-block: 16px 40px; }
+.wrap { max-width: 1120px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px; }
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+h1 { font-family: var(--display); font-weight: 700; font-size: clamp(28px, 5vw, 46px); margin: 0; line-height: 1; }
+.pill { font-family: var(--display); font-weight: 600; font-size: 24px; background: var(--yellow); border: 3px solid var(--ink); border-radius: 999px; padding: 6px 18px; }
+.levels { display: flex; flex-wrap: wrap; gap: 8px; }
+.levels button { font-family: var(--display); font-weight: 600; font-size: 18px; padding: 9px 14px; border-radius: 14px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; }
+.levels button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+.levels button.done::after { content: " ⭐"; }
+.mission { background: var(--card); border: 4px solid var(--ink); border-radius: 22px; padding: 12px 18px; box-shadow: 6px 6px 0 var(--ink); display: flex; flex-direction: column; gap: 4px; }
+.mission h2 { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(22px, 3.6vw, 30px); line-height: 1.15; }
+.mission p { margin: 0; font-size: 19px; font-weight: 800; color: var(--soft); max-width: 70ch; }
+.game { display: flex; flex-wrap: wrap; gap: 18px; align-items: flex-start; }
+.left { flex: 1 1 460px; max-width: 640px; min-width: 0; display: flex; flex-direction: column; gap: 10px; }
+.right { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+canvas { width: 100%; height: auto; aspect-ratio: 600 / 460; max-width: 100%; display: block; background: var(--paper); border: 4px solid var(--ink); border-radius: 22px; touch-action: manipulation; }
+.legend { display: flex; flex-wrap: wrap; gap: 16px; font-weight: 800; font-size: 16px; color: var(--soft); }
+.legend i { display: inline-block; width: 28px; height: 8px; border-radius: 4px; vertical-align: middle; margin-right: 6px; }
+.box { background: var(--card); border: 4px solid var(--ink); border-radius: 22px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+.box h3 { margin: 0; font-family: var(--display); font-weight: 600; font-size: 23px; }
+.servo { display: grid; grid-template-columns: minmax(0, 1fr) auto auto auto; align-items: center; gap: 8px; border: 3px solid var(--ink); border-radius: 16px; padding: 8px 10px; background: #FFFFFF; }
+.sname { display: flex; flex-direction: column; line-height: 1.1; min-width: 0; }
+.sname b { font-family: var(--display); font-weight: 600; font-size: 21px; }
+.sname span { font-weight: 800; font-size: 15px; color: var(--soft); }
+.kind { grid-column: 1 / -1; font-weight: 800; font-size: 15px; color: var(--soft); margin: 0; }
+.tag { display: inline-block; font-weight: 900; font-size: 13px; letter-spacing: 1px; color: #FFFFFF; border-radius: 8px; padding: 1px 8px; margin-left: 4px; }
+.t-agudo { background: var(--agudo); } .t-recto { background: var(--recto); } .t-obtuso { background: var(--obtuso); } .t-llano, .t-cero { background: var(--soft); }
+.adj { font-family: var(--display); font-weight: 600; font-size: 19px; min-width: 64px; min-height: 48px; border-radius: 14px; border: 3px solid var(--ink); background: var(--blue-l); color: var(--ink); cursor: pointer; box-shadow: 3px 3px 0 var(--ink); }
+.adj:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 var(--ink); }
+.adj:disabled, .pen:disabled, .btn:disabled { opacity: .45; cursor: default; }
+output { font-family: var(--display); font-weight: 700; font-size: 28px; min-width: 76px; text-align: center; }
+.pens { display: flex; gap: 8px; grid-column: 2 / -1; }
+.pen { font-family: var(--display); font-weight: 600; font-size: 17px; min-height: 48px; padding: 6px 10px; border-radius: 14px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; flex: 1 1 0; line-height: 1.1; }
+.pen[aria-pressed="true"] { background: var(--orange); color: #FFFFFF; }
+.pen.upb[aria-pressed="true"] { background: var(--soft); }
+.mc { background: #EEF1F4; border-radius: 14px; padding: 10px; display: flex; flex-direction: column; gap: 4px; }
+.mblk { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; background: var(--mc); color: #FFFFFF; font-family: ui-monospace, Menlo, Consolas, monospace; font-weight: 700; font-size: 15px; border-radius: 8px; padding: 6px 10px; }
+.mblk .dd { background: rgba(0,0,0,.2); border: 1px solid rgba(255,255,255,.5); border-radius: 6px; padding: 1px 8px; }
+.mblk .num { background: #FFFFFF; color: var(--ink); border-radius: 999px; padding: 1px 10px; min-width: 40px; text-align: center; transition: background .3s; }
+.mblk .num.flash { background: var(--yellow); }
+.where { font-weight: 800; font-size: 16px; color: var(--soft); margin: 0; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.btn { font-family: var(--display); font-weight: 600; font-size: 20px; padding: 10px 14px; border-radius: 16px; border: 3px solid var(--ink); background: var(--card); color: var(--ink); cursor: pointer; box-shadow: 4px 4px 0 var(--ink); flex: 1 1 120px; min-height: 48px; }
+.btn:active { transform: translate(3px, 3px); box-shadow: 1px 1px 0 var(--ink); }
+.b-next { background: var(--green); color: #FFFFFF; flex: none; }
+.fb { margin: 0; font-family: var(--display); font-weight: 600; font-size: clamp(20px, 3.2vw, 25px); line-height: 1.25; min-height: 1.25em; }
+.fb.ok { color: var(--green-d); } .fb.no { color: var(--orange-d); }
+.hintbox { margin: 0; font-weight: 800; font-size: 17px; color: var(--blue-d); background: var(--blue-l); border-radius: 12px; padding: 10px 12px; }
+.hintbox[hidden], .btn[hidden] { display: none; }
+button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .mblk .num { transition: none; } }
+img, svg, canvas { max-width: 100%; }
+body { overflow-wrap: break-word; -webkit-text-size-adjust: 100%; }
+@media (max-width: 420px) {
+  .servo { grid-template-columns: auto minmax(0, 1fr) auto; }
+  .sname { grid-column: 1 / -1; flex-direction: row; gap: 8px; align-items: baseline; }
+  .pens { grid-column: 1 / -1; }
+  output { font-size: 24px; min-width: 0; }
+  .btn { font-size: 18px; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>El brazo que dibuja</h1>
+    <span class="pill" aria-live="polite">⭐ <span id="stars">0</span></span>
+  </header>
+  <div class="levels" id="levels" role="group" aria-label="Niveles"></div>
+  <div class="mission"><h2 id="mTitle"></h2><p id="mText"></p></div>
+
+  <div class="game">
+    <div class="left">
+      <canvas id="cv" width="600" height="460" aria-label="Papel con el brazo robótico que dibuja"></canvas>
+      <div class="legend">
+        <span><i style="background:#C9D3E6"></i>Modelo para copiar</span>
+        <span><i style="background:#FF8A3D"></i>Lo que dibuja el lápiz</span>
+      </div>
+    </div>
+
+    <div class="right">
+      <div class="box">
+        <h3>Mueve los servos</h3>
+        <div class="servo">
+          <div class="sname"><b>Servo1</b><span>el hombro</span></div>
+          <button class="adj" data-s="1" data-d="-10" aria-label="Hombro menos 10 grados">−10°</button>
+          <output id="v1" aria-live="polite">90°</output>
+          <button class="adj" data-s="1" data-d="10" aria-label="Hombro más 10 grados">+10°</button>
+          <p class="kind" id="k1"></p>
+        </div>
+        <div class="servo">
+          <div class="sname"><b>Servo2</b><span>el codo</span></div>
+          <button class="adj" data-s="2" data-d="-10" aria-label="Codo menos 10 grados">−10°</button>
+          <output id="v2" aria-live="polite">180°</output>
+          <button class="adj" data-s="2" data-d="10" aria-label="Codo más 10 grados">+10°</button>
+          <p class="kind" id="k2"></p>
+        </div>
+        <div class="servo">
+          <div class="sname"><b>Servo3</b><span>el lápiz</span></div>
+          <div class="pens">
+            <button class="pen" id="penDown" aria-pressed="false">✏️ abajo<br>0°</button>
+            <button class="pen upb" id="penUp" aria-pressed="true">arriba<br>90°</button>
+          </div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="undo">↩ Deshacer</button>
+          <button class="btn" id="reset">B: Empezar de nuevo</button>
+          <button class="btn" id="hint">💡 Pista</button>
+        </div>
+        <p class="hintbox" id="hintbox" hidden></p>
+        <p class="fb" id="fb" aria-live="polite"></p>
+        <button class="btn b-next" id="next" hidden>Siguiente nivel ➜</button>
+      </div>
+
+      <div class="box">
+        <h3>Así se ve en MakeCode</h3>
+        <div class="mc" aria-label="Bloques de MakeCode con los ángulos actuales">
+          <div class="mblk"><span>set servo position</span><span class="dd">Servo1 ▾</span><span class="num" id="m1">90</span><span class="num">64</span></div>
+          <div class="mblk"><span>set servo position</span><span class="dd">Servo2 ▾</span><span class="num" id="m2">180</span><span class="num">64</span></div>
+          <div class="mblk"><span>set servo position</span><span class="dd">Servo3 ▾</span><span class="num" id="m3">90</span><span class="num">64</span></div>
+        </div>
+        <p class="where">Es el mismo bloque de la clase: qué servo, a cuántos grados y el 64, el número de casa del ayudante.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const W = 600, H = 460, SX = 300, SY = 400, L1 = 150, L2 = 120;
+  const MIN = { 1: 0, 2: 30 }, MAX = 180;
+  const rad = d => d * Math.PI / 180;
+
+  // Hombro: como en el transportador (0° a la derecha, 90° parado, 180° a la izquierda).
+  // Codo: el ángulo entre los dos tramos del brazo (180° = brazo derecho).
+  function joints(a1, a2) {
+    const ex = SX + L1 * Math.cos(rad(a1)), ey = SY - L1 * Math.sin(rad(a1));
+    const f = a1 + 180 + a2;
+    return { ex, ey, tx: ex + L2 * Math.cos(rad(f)), ty: ey - L2 * Math.sin(rad(f)) };
+  }
+  const tipOf = (a1, a2) => { const j = joints(a1, a2); return [j.tx, j.ty]; };
+  const kind = a => a === 0 ? 'cero' : a < 90 ? 'agudo' : a === 90 ? 'recto' : a < 180 ? 'obtuso' : 'llano';
+  const KIND_TXT = { cero: 'cerrado', agudo: 'agudo', recto: 'recto', obtuso: 'obtuso', llano: 'llano' };
+  const COL = { agudo: '#E8702A', recto: '#2E9E62', obtuso: '#3A86FF', llano: '#4A5670', cero: '#4A5670' };
+
+  const LEVELS = [
+    { name: '1. Estrella', title: 'Nivel 1: toca la estrella', start: [90, 180],
+      text: 'Mueve el hombro (Servo1) y el codo (Servo2) hasta que la punta del lápiz toque la estrella.',
+      stars: [[60, 120]], hint: 'Prueba con el hombro en 60° y el codo en 120°.',
+      win: '¡Llegaste! Con dos ángulos el brazo puede llegar a muchos lugares.' },
+    { name: '2. Tres estrellas', title: 'Nivel 2: tres estrellas, tres ángulos', start: [90, 180],
+      text: 'Toca las 3 estrellas. Mira el codo en cada una: ¿hace un ángulo agudo, recto u obtuso?',
+      stars: [[140, 90], [90, 60], [30, 150]], hint: 'Una estrella necesita el codo en 90°, otra en 60° y otra en 150°. ¡Mueve también el hombro!',
+      win: '¡Las 3! El codo hizo un ángulo recto, uno agudo y uno obtuso.' },
+    { name: '3. Arco', title: 'Nivel 3: el hombro dibuja un arco', start: [90, 180],
+      text: 'Con el lápiz abajo, mover el hombro dibuja una curva. Copia el arco: va del hombro en 40° al hombro en 140°.',
+      recipe: [['s1', 40], ['pen', true], ['s1', 140]], hint: 'Hombro a 40°. Después lápiz abajo (Servo3 en 0°). Después sube el hombro hasta 140°.',
+      win: '¡Un arco! El hombro gira y el lápiz dibuja un pedazo de círculo.' },
+    { name: '4. El codo', title: 'Nivel 4: el codo también dibuja', start: [90, 180],
+      text: 'Ahora deja quieto el hombro y mueve solo el codo. Copia la curva: el codo va de 180° a 60°.',
+      recipe: [['pen', true], ['s2', 60]], hint: 'No muevas el hombro. Lápiz abajo y baja el codo de 10 en 10 hasta 60°.',
+      win: '¡Muy bien! La curva del codo es más pequeña porque ese tramo del brazo es más corto.' },
+    { name: '5. Tres arcos', title: 'Nivel 5: tres arcos', start: [90, 180],
+      text: 'Cada arco va del hombro en 40° al hombro en 140°, pero con el codo distinto: 180°, 120° y 90°. ¡Sube el lápiz para cambiar de arco!',
+      recipe: [['s1', 40], ['pen', true], ['s1', 140], ['pen', false], ['s2', 120], ['pen', true], ['s1', 40], ['pen', false], ['s2', 90], ['pen', true], ['s1', 140]],
+      hint: 'Haz un arco con el codo en 180°. Lápiz arriba, codo a 120°, lápiz abajo y otro arco. Repite con el codo en 90°.',
+      win: '¡Tres arcos! Mientras más cerrado está el codo, más pequeño sale el arco.' },
+    { name: '6. Libre', title: 'Nivel 6: dibujo libre', start: [90, 180], free: true,
+      text: 'Inventa tu dibujo: ¿una ola, una flor, un arco iris? Usa los 3 servos.',
+      hint: 'Para un arco iris: varios arcos con el hombro, cambiando el codo entre uno y otro con el lápiz arriba.', win: '' }
+  ];
+
+  // ---------- Estado ----------
+  let lvl = 0, st, history = [], busy = false, done = new Set(), stars = 0, modelStrokes = [], modelPts = [], starPts = [], won = false;
+
+  function simulate(start, recipe) {
+    let a1 = start[0], a2 = start[1], pen = false; const out = [];
+    for (const [op, v] of recipe) {
+      if (op === 'pen') { pen = v; if (v) out.push([tipOf(a1, a2)]); continue; }
+      const from = op === 's1' ? a1 : a2, n = Math.abs(v - from) * 2;
+      for (let k = 1; k <= n; k++) {
+        const a = from + (v - from) * k / n;
+        if (op === 's1') a1 = a; else a2 = a;
+        if (pen) out[out.length - 1].push(tipOf(a1, a2));
+      }
+      if (op === 's1') a1 = v; else a2 = v;
+    }
+    return out;
+  }
+  function samplePts(strokes, step = 5) {
+    const pts = [];
+    strokes.forEach(s => {
+      for (let i = 1; i < s.length; i++) {
+        const [x0, y0] = s[i - 1], [x1, y1] = s[i], n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) / step));
+        for (let k = 0; k < n; k++) pts.push([x0 + (x1 - x0) * k / n, y0 + (y1 - y0) * k / n]);
+      }
+      if (s.length) pts.push(s[s.length - 1]);
+    });
+    return pts;
+  }
+  const near = (p, arr, t) => arr.some(q => (p[0] - q[0]) ** 2 + (p[1] - q[1]) ** 2 <= t * t);
+
+  // ---------- Canvas ----------
+  const cv = $('cv'), ctx = cv.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width = W * dpr; cv.height = H * dpr; ctx.scale(dpr, dpr);
+
+  function starPath(x, y, r) {
+    ctx.beginPath();
+    for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * .45 : r; ctx.lineTo(x + rr * Math.cos(a), y + rr * Math.sin(a)); }
+    ctx.closePath();
+  }
+  function strokeLines(strokes, color, width) {
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width;
+    strokes.forEach(s => {
+      if (s.length === 1) { ctx.beginPath(); ctx.arc(s[0][0], s[0][1], width / 2, 0, 7); ctx.fill(); return; }
+      ctx.beginPath(); ctx.moveTo(s[0][0], s[0][1]); s.slice(1).forEach(p => ctx.lineTo(p[0], p[1])); ctx.stroke();
+    });
+  }
+  function label(txt, x, y, color, size = 18) {
+    ctx.font = `600 ${size}px Fredoka, Arial, sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.lineWidth = 6; ctx.strokeStyle = '#FFFDF6'; ctx.strokeText(txt, x, y);
+    ctx.fillStyle = color; ctx.fillText(txt, x, y);
+  }
+  function draw() {
+    ctx.fillStyle = '#FFFDF6'; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#E4EAF4';
+    for (let x = 20; x < W; x += 40) for (let y = 20; y < H; y += 40) { ctx.beginPath(); ctx.arc(x, y, 2, 0, 7); ctx.fill(); }
+    ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    strokeLines(modelStrokes, '#C9D3E6', 16);
+    // estrellas
+    starPts.forEach((p, i) => {
+      starPath(p[0], p[1], 20);
+      ctx.fillStyle = st.got.has(i) ? '#D6F2E2' : '#FFD23F'; ctx.fill();
+      ctx.strokeStyle = st.got.has(i) ? '#1F7A4D' : '#1F2A44'; ctx.lineWidth = 3; ctx.stroke();
+    });
+    strokeLines(st.strokes, '#FF8A3D', 7);
+
+    // transportador del hombro
+    const PR = 70;
+    ctx.fillStyle = 'rgba(255, 241, 207, .9)'; ctx.strokeStyle = '#1F2A44'; ctx.lineWidth = 2.5;
+    ctx.beginPath(); ctx.moveTo(SX - PR, SY); ctx.arc(SX, SY, PR, Math.PI, 0); ctx.closePath(); ctx.fill(); ctx.stroke();
+    for (let d = 0; d <= 180; d += 10) {
+      const big = d % 30 === 0, r1 = PR - (big ? 12 : 6);
+      ctx.strokeStyle = d === 90 ? '#1F7A4D' : '#1F2A44'; ctx.lineWidth = big ? 2.5 : 1.5;
+      ctx.beginPath(); ctx.moveTo(SX + r1 * Math.cos(rad(d)), SY - r1 * Math.sin(rad(d))); ctx.lineTo(SX + PR * Math.cos(rad(d)), SY - PR * Math.sin(rad(d))); ctx.stroke();
+    }
+    [0, 90, 180].forEach(d => { ctx.font = '700 12px Nunito, Arial'; ctx.fillStyle = '#4A5670'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(d, SX + (PR - 22) * Math.cos(rad(d)) + (d === 0 ? -2 : d === 180 ? 2 : 0), SY - (PR - 22) * Math.sin(rad(d)) - (d === 90 ? 0 : 8)); });
+
+    const j = joints(st.a1, st.a2);
+    // ángulo del hombro
+    const k1 = kind(Math.round(st.a1));
+    if (st.a1 > 0) {
+      ctx.strokeStyle = COL[k1]; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(SX, SY, 36, 0, -rad(st.a1), true); ctx.stroke();
+    }
+    // base y brazo
+    ctx.fillStyle = '#1F2A44';
+    ctx.beginPath(); if (ctx.roundRect) ctx.roundRect(SX - 46, SY + 6, 92, 34, 10); else ctx.rect(SX - 46, SY + 6, 92, 34); ctx.fill();
+    const seg = (x0, y0, x1, y1, w, c) => {
+      ctx.strokeStyle = '#1F2A44'; ctx.lineWidth = w + 6; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+      ctx.strokeStyle = c; ctx.lineWidth = w; ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); ctx.stroke();
+    };
+    seg(SX, SY, j.ex, j.ey, 22, '#3A86FF');
+    seg(j.ex, j.ey, j.tx, j.ty, 16, '#8DB9FF');
+    // ángulo del codo
+    const k2 = kind(Math.round(st.a2)), back = st.a1 + 180;
+    if (Math.round(st.a2) === 90) {
+      const s = 22, ux = Math.cos(rad(back)), uy = -Math.sin(rad(back)), vx = Math.cos(rad(back + 90)), vy = -Math.sin(rad(back + 90));
+      ctx.strokeStyle = COL.recto; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(j.ex + ux * s, j.ey + uy * s); ctx.lineTo(j.ex + (ux + vx) * s, j.ey + (uy + vy) * s); ctx.lineTo(j.ex + vx * s, j.ey + vy * s); ctx.stroke();
+    } else if (st.a2 < 180) {
+      ctx.strokeStyle = COL[k2]; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.arc(j.ex, j.ey, 30, -rad(back), -rad(back + st.a2), true); ctx.stroke();
+    }
+    const mid = back + st.a2 / 2;
+    label(`${Math.round(st.a2)}°`, j.ex + 56 * Math.cos(rad(mid)), j.ey - 56 * Math.sin(rad(mid)), COL[k2]);
+    label(`${Math.round(st.a1)}°`, SX + 104 * Math.cos(rad(Math.max(st.a1 / 2, 12))), SY - 104 * Math.sin(rad(Math.max(st.a1 / 2, 12))), COL[k1]);
+    // articulaciones
+    [[SX, SY, '1'], [j.ex, j.ey, '2']].forEach(([x, y, n]) => {
+      ctx.fillStyle = '#1F2A44'; ctx.beginPath(); ctx.arc(x, y, 15, 0, 7); ctx.fill();
+      ctx.fillStyle = '#FFFFFF'; ctx.font = '700 15px Fredoka, Arial'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(n, x, y + 1);
+    });
+    // lápiz
+    ctx.fillStyle = st.pen ? '#FF8A3D' : '#C3C9D4'; ctx.strokeStyle = '#1F2A44'; ctx.lineWidth = 3;
+    ctx.beginPath(); ctx.arc(j.tx, j.ty, st.pen ? 10 : 8, 0, 7); ctx.fill(); ctx.stroke();
+    if (!st.pen) { ctx.strokeStyle = '#4A5670'; ctx.lineWidth = 2; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(j.tx, j.ty, 15, 0, 7); ctx.stroke(); ctx.setLineDash([]); }
+  }
+
+  function anim(dur, fn) {
+    return new Promise(res => {
+      if (reduce || dur <= 0) { fn(1); res(); return; }
+      const t0 = performance.now();
+      const f = now => { const t = Math.min(1, (now - t0) / dur), e = t < .5 ? 2 * t * t : 1 - Math.pow(-2 * t + 2, 2) / 2; fn(e); if (t < 1) requestAnimationFrame(f); else res(); };
+      requestAnimationFrame(f);
+    });
+  }
+
+  let ac;
+  function beep(type) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+      o.connect(g); g.connect(ac.destination);
+      const seq = { servo: [[300, .05], [380, .05]], pen: [[520, .06]], star: [[784, .08], [1046, .12]], win: [[523, .1], [659, .1], [784, .1], [1046, .2]], bump: [[180, .25]] }[type];
+      let t = n; o.type = type === 'bump' ? 'sawtooth' : 'triangle';
+      seq.forEach(([f, d]) => { o.frequency.setValueAtTime(f, t); t += d; });
+      g.gain.setValueAtTime(.1, n); g.gain.exponentialRampToValueAtTime(.001, t + .05); o.start(n); o.stop(t + .06);
+    } catch (e) {}
+  }
+
+  // ---------- Interfaz ----------
+  const fb = (t, cls = '') => { $('fb').textContent = t; $('fb').className = 'fb ' + cls; };
+  const tag = a => { const k = kind(a); return `<span class="tag t-${k}">${KIND_TXT[k].toUpperCase()}</span>`; };
+  function flash(id) { const e = $(id); e.classList.add('flash'); setTimeout(() => e.classList.remove('flash'), 350); }
+  function updateUI() {
+    const a1 = Math.round(st.a1), a2 = Math.round(st.a2);
+    $('v1').textContent = a1 + '°'; $('v2').textContent = a2 + '°';
+    $('k1').innerHTML = `Ángulo con la mesa: ${tag(a1)}`;
+    $('k2').innerHTML = `Ángulo del codo: ${tag(a2)}`;
+    $('m1').textContent = a1; $('m2').textContent = a2; $('m3').textContent = st.pen ? 0 : 90;
+    $('penDown').setAttribute('aria-pressed', st.pen); $('penUp').setAttribute('aria-pressed', !st.pen);
+    $('undo').disabled = busy || !history.length;
+  }
+  function setLock(v) {
+    busy = v;
+    document.querySelectorAll('.adj, .pen, #reset, #levels button').forEach(b => b.disabled = v);
+    updateUI();
+  }
+  function renderLevels() {
+    $('levels').innerHTML = LEVELS.map((L, i) => `<button data-lv="${i}" aria-pressed="${i === lvl}" class="${done.has(i) ? 'done' : ''}">${L.name}</button>`).join('');
+  }
+  function resetArm() {
+    const L = LEVELS[lvl];
+    st = { a1: L.start[0], a2: L.start[1], pen: false, strokes: [], got: new Set() };
+    history = []; won = false; $('next').hidden = true;
+    updateUI(); draw();
+  }
+  function loadLevel(i) {
+    if (busy) return;
+    lvl = i; const L = LEVELS[i];
+    modelStrokes = L.recipe ? simulate(L.start, L.recipe) : [];
+    modelPts = samplePts(modelStrokes);
+    starPts = (L.stars || []).map(p => tipOf(p[0], p[1]));
+    $('mTitle').textContent = L.title; $('mText').textContent = L.text;
+    $('hintbox').hidden = true; $('hintbox').textContent = L.hint; fb('');
+    renderLevels(); resetArm();
+  }
+  const snapshot = () => ({ a1: st.a1, a2: st.a2, pen: st.pen, strokes: st.strokes.map(s => s.map(p => p.slice())), got: new Set(st.got) });
+
+  // ---------- Movimientos ----------
+  async function moveJoint(s, d) {
+    if (busy) return;
+    const cur = s === 1 ? st.a1 : st.a2, to = Math.max(MIN[s], Math.min(MAX, cur + d));
+    if (to === cur) {
+      beep('bump');
+      fb(s === 1 ? 'El hombro ya no gira más: este servo va de 0° a 180°.' : (to === MAX ? 'El codo ya está derecho: no se abre más de 180°.' : 'El codo no se cierra más: el brazo chocaría consigo mismo.'), 'no');
+      return;
+    }
+    history.push(snapshot()); setLock(true); beep('servo');
+    const n = Math.abs(to - cur) * 2, set = a => { if (s === 1) st.a1 = a; else st.a2 = a; };
+    let k = 0;
+    const addUpTo = upto => { while (k < upto) { k++; set(cur + (to - cur) * k / n); if (st.pen) st.strokes[st.strokes.length - 1].push(tipOf(st.a1, st.a2)); } };
+    await anim(320, e => { addUpTo(Math.floor(e * n)); set(cur + (to - cur) * e); updateUI(); draw(); });
+    addUpTo(n); set(to);
+    setLock(false); flash(s === 1 ? 'm1' : 'm2'); draw(); afterMove();
+  }
+  function setPen(down) {
+    if (busy || st.pen === down) return;
+    history.push(snapshot()); beep('pen');
+    st.pen = down;
+    if (down) st.strokes.push([tipOf(st.a1, st.a2)]);
+    flash('m3'); updateUI(); draw(); afterMove();
+  }
+
+  // ---------- Revisar ----------
+  function win() {
+    if (won) return;
+    won = true; beep('win');
+    if (!done.has(lvl)) { done.add(lvl); stars++; $('stars').textContent = stars; }
+    fb(LEVELS[lvl].win, 'ok'); renderLevels();
+    $('next').hidden = lvl >= LEVELS.length - 1;
+  }
+  function afterMove() {
+    const L = LEVELS[lvl];
+    if (won) return;
+    if (L.stars) {
+      const tip = tipOf(st.a1, st.a2);
+      const i = starPts.findIndex((p, i) => !st.got.has(i) && Math.hypot(p[0] - tip[0], p[1] - tip[1]) <= 14);
+      if (i >= 0) {
+        st.got.add(i); draw();
+        if (st.got.size === starPts.length) { win(); return; }
+        beep('star');
+        const a2 = Math.round(st.a2);
+        fb(`⭐ ¡Estrella! El codo hizo un ángulo ${KIND_TXT[kind(a2)]} de ${a2}°. Faltan ${starPts.length - st.got.size}.`, 'ok');
+      } else fb('');
+      return;
+    }
+    if (L.free) {
+      fb(st.strokes.some(s => s.length > 1) ? '¡Qué lindo! Sigue moviendo los servos.' : (st.pen ? 'Lápiz abajo. Ahora mueve un servo para dibujar.' : 'Baja el lápiz con el Servo3 para dibujar.'), 'ok');
+      return;
+    }
+    const drawn = samplePts(st.strokes);
+    if (drawn.some(p => !near(p, modelPts, 16))) { fb('¡Uy! El lápiz pintó fuera del modelo. Usa “Deshacer” o empieza de nuevo.', 'no'); return; }
+    const miss = modelPts.filter(p => !near(p, drawn, 12)).length;
+    if (!miss) { win(); return; }
+    const pct = Math.round(100 * (1 - miss / modelPts.length));
+    fb(pct > 0 ? `¡Vas bien! Ya dibujaste el ${pct}% del modelo.` : (st.pen ? 'Lápiz abajo. Ahora mueve un servo.' : ''), pct > 0 ? 'ok' : '');
+  }
+
+  // ---------- Eventos ----------
+  document.querySelectorAll('.adj').forEach(b => b.addEventListener('click', () => moveJoint(+b.dataset.s, +b.dataset.d)));
+  $('penDown').addEventListener('click', () => setPen(true));
+  $('penUp').addEventListener('click', () => setPen(false));
+  $('undo').addEventListener('click', () => {
+    if (busy || !history.length) return;
+    st = history.pop(); won = false; $('next').hidden = true; fb('');
+    updateUI(); draw();
+  });
+  $('reset').addEventListener('click', () => { if (!busy) { resetArm(); fb(''); } });
+  $('hint').addEventListener('click', () => { $('hintbox').hidden = !$('hintbox').hidden; });
+  $('next').addEventListener('click', () => loadLevel(Math.min(lvl + 1, LEVELS.length - 1)));
+  $('levels').addEventListener('click', e => { const b = e.target.closest('[data-lv]'); if (b) loadLevel(+b.dataset.lv); });
+
+  loadLevel(0);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
+})();
+</script>
+
+</body>
+</html>
